@@ -3,10 +3,8 @@ using SixLabors.ImageSharp.PixelFormats;
 using System.Numerics;
 using Raytracer.Core;
 
-// Bild (16:9)
 const int width = 400;
 const int height = 225;
-// Viewport
 const float viewportHeight = 2f;
 const float viewportWidth = viewportHeight * width / (float)height;
 
@@ -18,9 +16,8 @@ using (var writer = new StreamWriter("bild.ppm")){
 
     for (int j = 0; j < height; j++){
         for (int i = 0; i < width; i++){
-            float u = i / (float)(width - 1);   // 0..1 nach rechts
-            float v = j / (float)(height - 1);  // 0..1 nach unten
-
+            float u = i / (float)(width - 1);
+            float v = j / (float)(height - 1);
             // Y-Achse gedreht
             var direction = new Vector3((u - 0.5f) * viewportWidth, (0.5f - v) * viewportHeight, -1f);
             var ray = new Ray(Vector3.Zero, direction);
@@ -34,7 +31,7 @@ using (var writer = new StreamWriter("bild.ppm")){
         } } }
 Directory.CreateDirectory("Raytracer/renders");
 image.SaveAsPng("Raytracer/renders/tag01_himmel.png");
-//Himmel
+//Himmelsverlauf
 static Vector3 RayColor(Ray ray) {
     var unit = Vector3.Normalize(ray.Direction);
     float a = 0.5f * (unit.Y + 1f); // y ∈ [-1, 1] -> [0, 1]
