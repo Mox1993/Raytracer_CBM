@@ -1,11 +1,11 @@
 ﻿using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
-
+using System.Numerics;
+using Raytracer.Core;
 const int width = 256;
 const int height = 256;
 
 using var image = new Image<Rgb24>(width, height);
-
 using (var writer = new StreamWriter("bild.ppm")){
     writer.WriteLine("P3");
     writer.WriteLine($"{width} {height}");
@@ -22,6 +22,5 @@ using (var writer = new StreamWriter("bild.ppm")){
             writer.WriteLine($"{ir} {ig} {ib}");
             image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib);
         } } }
-
 Directory.CreateDirectory("Raytracer/renders");
 image.SaveAsPng("Raytracer/renders/test_verlauf.png");
