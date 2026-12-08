@@ -2,26 +2,38 @@
 using SixLabors.ImageSharp.PixelFormats;
 using System.Numerics;
 using Raytracer.Core;
-
+// Bild
 const int width = 400;
-const int height = 225;
+const float aspectRatio = 16f / 9f;
+int height = Math.Max(1, (int)(width / aspectRatio));
+// Kamera
+const float focalLength = 1f;              // Abstand Kamera<–>Viewport
+var cameraCenter = Vector3.Zero;
+// Viewport: Höhe fest, Breite aus dem tatsächlichen Seitenverhältnis (height ist gerundet)
 const float viewportHeight = 2f;
-const float viewportWidth = viewportHeight * width / (float)height;
-
+float viewportWidth = viewportHeight * width / height;
+// Vektoren entlang der Viewport-Kanten: U nach rechts, V nach unten (Bildzeile j wächst nach unten)
+var viewportU = new Vector3(viewportWidth, 0f, 0f);
+var viewportV = new Vector3(0f, -viewportHeight, 0f);
+// Schrittweite von Pixel zu Pixel
+var pixelDeltaU = viewportU / width;
+var pixelDeltaV = viewportV / height;
+// Obere linke Ecke des Viewports und Mitte des ersten Pixels
+var viewportUpperLeft = cameraCenter
+                        - new Vector3(0f, 0f, focalLength)
+                        - viewportU / 2f
+                        - viewportV / 2f;
+var pixel00Loc = viewportUpperLeft + 0.5f * (pixelDeltaU + pixelDeltaV);
 using var image = new Image<Rgb24>(width, height);
 using (var writer = new StreamWriter("bild.ppm")){
     writer.WriteLine("P3");
     writer.WriteLine($"{width} {height}");
     writer.WriteLine("255");
-
     for (int j = 0; j < height; j++){
         for (int i = 0; i < width; i++){
-            float u = i / (float)(width - 1);
-            float v = j / (float)(height - 1);
-            // Y-Achse gedreht
-            var direction = new Vector3((u - 0.5f) * viewportWidth, (0.5f - v) * viewportHeight, -1f);
-            var ray = new Ray(Vector3.Zero, direction);
-
+            var pixelCenter = pixel00Loc + i * pixelDeltaU + j * pixelDeltaV;
+            var direction = pixelCenter - cameraCenter;
+            var ray = new Ray(cameraCenter, direction);
             Vector3 color = RayColor(ray);
             int ir = (int)(255.999f * color.X);
             int ig = (int)(255.999f * color.Y);

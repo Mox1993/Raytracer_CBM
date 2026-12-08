@@ -89,12 +89,12 @@ Am Ende von Woche 1 rendert der Raytracer matte und metallische Kugeln mit glatt
 
 ### Tag 1 – Setup und erstes Bild
 
-- [ ] Git-Repo anlegen, `dotnet new console`, `.gitignore` für `bin/` und `obj/`
-- [ ] Kapitel 1–4 des Buchs lesen
-- [ ] PPM-Ausgabe schreiben (Textformat `P3`) und einen Farbverlauf rendern
-- [ ] ImageSharp per NuGet einbinden und als PNG speichern
-- [ ] `Ray` als `readonly struct` mit `At(t) = Origin + t * Direction`
-- [ ] Hintergrund: Farbverlauf von Weiß nach Hellblau, abhängig von der y-Richtung des Strahls
+- [x] Git-Repo anlegen, `dotnet new console`, `.gitignore` für `bin/` und `obj/`
+- [x] Kapitel 1–4 des Buchs lesen
+- [x] PPM-Ausgabe schreiben (Textformat `P3`) und einen Farbverlauf rendern
+- [x] ImageSharp per NuGet einbinden und als PNG speichern
+- [x] `Ray` als `readonly struct` mit `At(t) = Origin + t * Direction`
+- [x] Hintergrund: Farbverlauf von Weiß nach Hellblau, abhängig von der y-Richtung des Strahls
 
 **Bild des Tages:** `tag01_himmel.png`, ein Himmelsverlauf.
 
