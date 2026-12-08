@@ -42,22 +42,30 @@ using (var writer = new StreamWriter("bild.ppm")){
             image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib);
         } } }
 Directory.CreateDirectory("Raytracer/renders");
-image.SaveAsPng("Raytracer/renders/tag02_kugel_rot.png");
+image.SaveAsPng("Raytracer/renders/tag02_normalen.png");
 
 // Strahl<–>Kugel: |O + t·D − C|² = r²  →  quadratische Gleichung in t.
-// Mit h = D·(C − O) reicht die Diskriminante, um zu wissen, ob es eine Lösung gibt.
-static bool HitSphere(Vector3 center, float radius, in Ray ray) {
+// Mit h = D·(C − O) entscheidet die Diskriminante, ob es eine Lösung gibt.
+// Rückgabe: das kleinere t (Eintrittspunkt), oder -1f für „kein Treffer“.
+static float HitSphere(Vector3 center, float radius, in Ray ray) {
     Vector3 oc = center - ray.Origin;
     float a = ray.Direction.LengthSquared();          // D·D
     float h = Vector3.Dot(ray.Direction, oc);         // D·oc
     float c = oc.LengthSquared() - radius * radius;   // oc·oc − r²
     float discriminant = h * h - a * c;
-    return discriminant >= 0f;
+    if (discriminant < 0f)
+        return -1f;
+    return (h - MathF.Sqrt(discriminant)) / a;        // Minus → kleineres t = vordere Seite
 }
 
 static Vector3 RayColor(Ray ray) {
-    if (HitSphere(new Vector3(0f, 0f, -1f), 0.5f, ray))
-        return new Vector3(1f, 0f, 0f);
+    var sphereCenter = new Vector3(0f, 0f, -1f);
+    float t = HitSphere(sphereCenter, 0.5f, ray);
+    if (t > 0f) {                                     // t <= 0 läge hinter der Kamera
+        Vector3 p = ray.At(t);                        // Trefferpunkt
+        Vector3 n = Vector3.Normalize(p - sphereCenter); // Normale: vom Mittelpunkt nach außen
+        return 0.5f * (n + Vector3.One);              // [-1, 1] → [0, 1]
+    }
 
     //Himmelsverlauf
     var unit = Vector3.Normalize(ray.Direction);
