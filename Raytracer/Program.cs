@@ -7,7 +7,7 @@ const int width = 400;
 const float aspectRatio = 16f / 9f;
 int height = Math.Max(1, (int)(width / aspectRatio));
 // Kamera
-const float focalLength = 1f;              // Abstand Kamera<–>Viewport
+const float focalLength = 1f; // Abstand Kamera<–>Viewport
 var cameraCenter = Vector3.Zero;
 // Viewport: Höhe fest, Breite aus dem tatsächlichen Seitenverhältnis (height ist gerundet)
 const float viewportHeight = 2f;
@@ -42,9 +42,24 @@ using (var writer = new StreamWriter("bild.ppm")){
             image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib);
         } } }
 Directory.CreateDirectory("Raytracer/renders");
-image.SaveAsPng("Raytracer/renders/tag01_himmel.png");
-//Himmelsverlauf
+image.SaveAsPng("Raytracer/renders/tag02_kugel_rot.png");
+
+// Strahl<–>Kugel: |O + t·D − C|² = r²  →  quadratische Gleichung in t.
+// Mit h = D·(C − O) reicht die Diskriminante, um zu wissen, ob es eine Lösung gibt.
+static bool HitSphere(Vector3 center, float radius, in Ray ray) {
+    Vector3 oc = center - ray.Origin;
+    float a = ray.Direction.LengthSquared();          // D·D
+    float h = Vector3.Dot(ray.Direction, oc);         // D·oc
+    float c = oc.LengthSquared() - radius * radius;   // oc·oc − r²
+    float discriminant = h * h - a * c;
+    return discriminant >= 0f;
+}
+
 static Vector3 RayColor(Ray ray) {
+    if (HitSphere(new Vector3(0f, 0f, -1f), 0.5f, ray))
+        return new Vector3(1f, 0f, 0f);
+
+    //Himmelsverlauf
     var unit = Vector3.Normalize(ray.Direction);
     float a = 0.5f * (unit.Y + 1f); // y ∈ [-1, 1] -> [0, 1]
     return Vector3.Lerp(Vector3.One, new Vector3(0.5f, 0.7f, 1.0f), a);
