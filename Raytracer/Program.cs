@@ -25,6 +25,10 @@ var viewportUpperLeft = cameraCenter
                         - viewportU / 2f
                         - viewportV / 2f;
 var pixel00Loc = viewportUpperLeft + 0.5f * (pixelDeltaU + pixelDeltaV);
+// Welt
+var world = new HittableList();
+world.Add(new Sphere(new Vector3(0f, 0f, -1f), 0.5f));      // kleine Kugel
+world.Add(new Sphere(new Vector3(0f, -100.5f, -1f), 100f)); // Boden: Oberseite bei y = -0.5
 using var image = new Image<Rgb24>(width, height);
 using (var writer = new StreamWriter("bild.ppm"))
 {
@@ -38,7 +42,7 @@ using (var writer = new StreamWriter("bild.ppm"))
             var pixelCenter = pixel00Loc + i * pixelDeltaU + j * pixelDeltaV;
             var direction = pixelCenter - cameraCenter;
             var ray = new Ray(cameraCenter, direction);
-            Vector3 color = RayColor(ray);
+            Vector3 color = RayColor(ray, world);
             int ir = (int)(255.999f * color.X);
             int ig = (int)(255.999f * color.Y);
             int ib = (int)(255.999f * color.Z);
@@ -49,30 +53,12 @@ using (var writer = new StreamWriter("bild.ppm"))
 }
 
 Directory.CreateDirectory("Raytracer/renders");
-image.SaveAsPng("Raytracer/renders/tag02_normalen.png");
+image.SaveAsPng("Raytracer/renders/tag03_welt.png");
 
-static float HitSphere(Vector3 center, float radius, in Ray ray)
+static Vector3 RayColor(in Ray ray, IHittable world)
 {
-    Vector3 oc = center - ray.Origin;
-    float a = ray.Direction.LengthSquared(); // D·D
-    float h = Vector3.Dot(ray.Direction, oc); // D·oc
-    float c = oc.LengthSquared() - radius * radius; // oc·oc − r²
-    float discriminant = h * h - a * c;
-    if (discriminant < 0f)
-        return -1f;
-    return (h - MathF.Sqrt(discriminant)) / a;
-}
-
-static Vector3 RayColor(Ray ray)
-{
-    var sphereCenter = new Vector3(0f, 0f, -1f);
-    float t = HitSphere(sphereCenter, 0.5f, ray);
-    if (t > 0f)
-    {
-        Vector3 p = ray.At(t); // Trefferpunkt
-        Vector3 n = Vector3.Normalize(p - sphereCenter); // Normale
-        return 0.5f * (n + Vector3.One);
-    }
+    if (world.Hit(ray, new Interval(0f, float.PositiveInfinity), out var rec))
+        return 0.5f * (rec.Normal + Vector3.One);
 
     //Himmelsverlauf
     var unit = Vector3.Normalize(ray.Direction);
