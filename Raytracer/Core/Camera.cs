@@ -26,52 +26,42 @@ public class Camera {
                 int ir = (int)(255.999f * color.X);
                 int ig = (int)(255.999f * color.Y);
                 int ib = (int)(255.999f * color.Z);
-                image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib);
-            } }
+                image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib); } }
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
-        image.SaveAsPng(path);
-    }
+        image.SaveAsPng(path); }
     private void Initialize() {
         _imageHeight = Math.Max(1, (int)(ImageWidth / AspectRatio));
         _center = Vector3.Zero;
-        // Viewport: Höhe fest, Breite aus dem tatsächlichen Seitenverhältnis (Höhe ist gerundet)
+        // Viewport: Höhe fest, Breite aus dem tatsächlichen Seitenverhältnis
         const float focalLength = 1f; // Abstand Kamera <-> Viewport
         const float viewportHeight = 2f;
         float viewportWidth = viewportHeight * ImageWidth / _imageHeight;
-
-        // Vektoren: U nach rechts, V nach unten
+        //Vektoren: U nach rechts, V nach unten
         var viewportU = new Vector3(viewportWidth, 0f, 0f);
         var viewportV = new Vector3(0f, -viewportHeight, 0f);
-
         //Schrittweite
         _pixelDeltaU = viewportU / ImageWidth;
         _pixelDeltaV = viewportV / _imageHeight;
-
-        // Obere linke Ecke des Viewports und Mitte des ersten Pixels
+        //Ecke, oben, links v. Viewport & Camera center
         var viewportUpperLeft = _center
                                 - new Vector3(0f, 0f, focalLength)
                                 - viewportU / 2f
                                 - viewportV / 2f;
-        _pixel00Loc = viewportUpperLeft + 0.5f * (_pixelDeltaU + _pixelDeltaV);
-    }
-    // Strahl durch eine zufällige Stelle innerhalb von Pixel (i, j)
+        _pixel00Loc = viewportUpperLeft + 0.5f * (_pixelDeltaU + _pixelDeltaV); }
+    //Strahl durch zufällige Stelle innerhalb von Pixel
     private Ray GetRay(int i, int j) {
         float offX = Random.Shared.NextSingle() - 0.5f; // -0.5 .. +0.5
         float offY = Random.Shared.NextSingle() - 0.5f;
         var pixelSample = _pixel00Loc
                           + (i + offX) * _pixelDeltaU
                           + (j + offY) * _pixelDeltaV;
-        return new Ray(_center, pixelSample - _center);
-    }
-
+        return new Ray(_center, pixelSample - _center); }
     private static Vector3 RayColor(in Ray ray, IHittable world) {
         if (world.Hit(ray, new Interval(0f, float.PositiveInfinity), out var rec))
             return 0.5f * (rec.Normal + Vector3.One);
         // Himmelsverlauf
         var unit = Vector3.Normalize(ray.Direction);
         float a = 0.5f * (unit.Y + 1f); //[-1, 1] -> [0, 1]
-        return Vector3.Lerp(Vector3.One, new Vector3(0.5f, 0.7f, 1.0f), a);
-    }
-}
+        return Vector3.Lerp(Vector3.One, new Vector3(0.5f, 0.7f, 1.0f), a); } }
