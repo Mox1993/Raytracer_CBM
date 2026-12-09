@@ -2,6 +2,7 @@
 using SixLabors.ImageSharp.PixelFormats;
 using System.Numerics;
 using Raytracer.Core;
+
 // Bild
 const int width = 400;
 const float aspectRatio = 16f / 9f;
@@ -25,12 +26,15 @@ var viewportUpperLeft = cameraCenter
                         - viewportV / 2f;
 var pixel00Loc = viewportUpperLeft + 0.5f * (pixelDeltaU + pixelDeltaV);
 using var image = new Image<Rgb24>(width, height);
-using (var writer = new StreamWriter("bild.ppm")){
+using (var writer = new StreamWriter("bild.ppm"))
+{
     writer.WriteLine("P3");
     writer.WriteLine($"{width} {height}");
     writer.WriteLine("255");
-    for (int j = 0; j < height; j++){
-        for (int i = 0; i < width; i++){
+    for (int j = 0; j < height; j++)
+    {
+        for (int i = 0; i < width; i++)
+        {
             var pixelCenter = pixel00Loc + i * pixelDeltaU + j * pixelDeltaV;
             var direction = pixelCenter - cameraCenter;
             var ray = new Ray(cameraCenter, direction);
@@ -40,27 +44,36 @@ using (var writer = new StreamWriter("bild.ppm")){
             int ib = (int)(255.999f * color.Z);
             writer.WriteLine($"{ir} {ig} {ib}");
             image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib);
-        } } }
+        }
+    }
+}
+
 Directory.CreateDirectory("Raytracer/renders");
 image.SaveAsPng("Raytracer/renders/tag02_normalen.png");
-static float HitSphere(Vector3 center, float radius, in Ray ray) {
+
+static float HitSphere(Vector3 center, float radius, in Ray ray)
+{
     Vector3 oc = center - ray.Origin;
-    float a = ray.Direction.LengthSquared();          // D·D
-    float h = Vector3.Dot(ray.Direction, oc);         // D·oc
-    float c = oc.LengthSquared() - radius * radius;   // oc·oc − r²
+    float a = ray.Direction.LengthSquared(); // D·D
+    float h = Vector3.Dot(ray.Direction, oc); // D·oc
+    float c = oc.LengthSquared() - radius * radius; // oc·oc − r²
     float discriminant = h * h - a * c;
     if (discriminant < 0f)
         return -1f;
     return (h - MathF.Sqrt(discriminant)) / a;
 }
-static Vector3 RayColor(Ray ray) {
+
+static Vector3 RayColor(Ray ray)
+{
     var sphereCenter = new Vector3(0f, 0f, -1f);
     float t = HitSphere(sphereCenter, 0.5f, ray);
-    if (t > 0f) {
-        Vector3 p = ray.At(t);                           // Trefferpunkt
+    if (t > 0f)
+    {
+        Vector3 p = ray.At(t); // Trefferpunkt
         Vector3 n = Vector3.Normalize(p - sphereCenter); // Normale
         return 0.5f * (n + Vector3.One);
     }
+
     //Himmelsverlauf
     var unit = Vector3.Normalize(ray.Direction);
     float a = 0.5f * (unit.Y + 1f); // y ∈ [-1, 1] -> [0, 1]

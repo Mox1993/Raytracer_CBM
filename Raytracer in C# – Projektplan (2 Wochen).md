@@ -100,9 +100,9 @@ Am Ende von Woche 1 rendert der Raytracer matte und metallische Kugeln mit glatt
 
 ### Tag 2 – Kamera und erste Kugel
 
-- [ ] Einfache Kamera: Seitenverhältnis 16:9, Viewport vor der Kamera, für jedes Pixel einen Strahl erzeugen
-- [ ] Schnitt Strahl–Kugel über die quadratische Gleichung (Formel unter *Ressourcen*)
-- [ ] Erst Treffer rot einfärben, dann die Normale als Farbe ausgeben: `0.5f * (n + Vector3.One)`
+- [x] Einfache Kamera: Seitenverhältnis 16:9, Viewport vor der Kamera, für jedes Pixel einen Strahl erzeugen
+- [x] Schnitt Strahl–Kugel über die quadratische Gleichung (Formel unter *Ressourcen*)
+- [x] Erst Treffer rot einfärben, dann die Normale als Farbe ausgeben: `0.5f * (n + Vector3.One)`
 
 **Bild des Tages:** `tag02_normalen.png`, eine bunte Kugel vor dem Himmel.
 
