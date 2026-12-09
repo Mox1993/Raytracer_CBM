@@ -25,9 +25,11 @@ public class Sphere : IHittable {
             if (root <= tMin || root >= tMax)
                 return false;
         }
+
         rec.T = root;
         rec.P = ray.At(root);
-        rec.Normal = (rec.P - Center) / Radius; // Länge 1, weil |P − Center| = Radius
+        Vector3 outwardnormal = (rec.P - Center) / Radius;//L 1 -> |P-Center| = R
+        rec.SetFaceNormal(ray, outwardnormal);
         return true;
     }
 }
