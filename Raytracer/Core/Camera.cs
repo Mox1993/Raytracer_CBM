@@ -5,7 +5,8 @@ namespace Raytracer.Core;
 public class Camera {
     // Einstellungen
     public float AspectRatio { get; set; } = 16f / 9f; //Breite / Höhe
-    public int ImageWidth { get; set; } = 400;          //Breite in Pixeln
+    public int ImageWidth { get; set; } = 400;         //Breite in Pixeln
+    public int SamplesPerPixel { get; set; } = 100;    //Strahlen/Pixel
     // Daraus berechnet
     private int _imageHeight;
     private Vector3 _center;      // Kameraposition
@@ -17,15 +18,16 @@ public class Camera {
         using var image = new Image<Rgb24>(ImageWidth, _imageHeight);
         for (int j = 0; j < _imageHeight; j++) {
             for (int i = 0; i < ImageWidth; i++) {
-                var pixelCenter = _pixel00Loc + i * _pixelDeltaU + j * _pixelDeltaV;
-                var ray = new Ray(_center, pixelCenter - _center);
-                Vector3 color = RayColor(ray, world);
+                // Viele Strahlen pro Pixel, Farben mitteln
+                var sum = Vector3.Zero;
+                for (int s = 0; s < SamplesPerPixel; s++)
+                    sum += RayColor(GetRay(i, j), world);
+                Vector3 color = sum / SamplesPerPixel;
                 int ir = (int)(255.999f * color.X);
                 int ig = (int)(255.999f * color.Y);
                 int ib = (int)(255.999f * color.Z);
                 image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib);
-            }
-        }
+            } }
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
@@ -34,17 +36,16 @@ public class Camera {
     private void Initialize() {
         _imageHeight = Math.Max(1, (int)(ImageWidth / AspectRatio));
         _center = Vector3.Zero;
-
         // Viewport: Höhe fest, Breite aus dem tatsächlichen Seitenverhältnis (Höhe ist gerundet)
         const float focalLength = 1f; // Abstand Kamera <-> Viewport
         const float viewportHeight = 2f;
         float viewportWidth = viewportHeight * ImageWidth / _imageHeight;
 
-        // Vektoren entlang der Viewport-Kanten: U nach rechts, V nach unten (Bildzeile j wächst nach unten)
+        // Vektoren: U nach rechts, V nach unten
         var viewportU = new Vector3(viewportWidth, 0f, 0f);
         var viewportV = new Vector3(0f, -viewportHeight, 0f);
 
-        // Schrittweite von Pixel zu Pixel
+        //Schrittweite
         _pixelDeltaU = viewportU / ImageWidth;
         _pixelDeltaV = viewportV / _imageHeight;
 
@@ -55,14 +56,22 @@ public class Camera {
                                 - viewportV / 2f;
         _pixel00Loc = viewportUpperLeft + 0.5f * (_pixelDeltaU + _pixelDeltaV);
     }
+    // Strahl durch eine zufällige Stelle innerhalb von Pixel (i, j)
+    private Ray GetRay(int i, int j) {
+        float offX = Random.Shared.NextSingle() - 0.5f; // -0.5 .. +0.5
+        float offY = Random.Shared.NextSingle() - 0.5f;
+        var pixelSample = _pixel00Loc
+                          + (i + offX) * _pixelDeltaU
+                          + (j + offY) * _pixelDeltaV;
+        return new Ray(_center, pixelSample - _center);
+    }
 
     private static Vector3 RayColor(in Ray ray, IHittable world) {
         if (world.Hit(ray, new Interval(0f, float.PositiveInfinity), out var rec))
             return 0.5f * (rec.Normal + Vector3.One);
-
         // Himmelsverlauf
         var unit = Vector3.Normalize(ray.Direction);
-        float a = 0.5f * (unit.Y + 1f); // y ∈ [-1, 1] -> [0, 1]
+        float a = 0.5f * (unit.Y + 1f); //[-1, 1] -> [0, 1]
         return Vector3.Lerp(Vector3.One, new Vector3(0.5f, 0.7f, 1.0f), a);
     }
 }

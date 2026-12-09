@@ -6,18 +6,13 @@ public struct HitRecord {
     public Vector3 P;         // Trefferpunkt = ray.At(T)
     public Vector3 Normal;    // Normale
     public bool FrontFace;    // true = Strahl kam von außen
-
     // outwardNormal muss Länge 1 haben und nach außen zeigen.
     public void SetFaceNormal(in Ray ray, Vector3 outwardNormal) {
-        // Dot < 0-> Treffer von außen
+        // Dot < 0 == Treffer von außen
         FrontFace = Vector3.Dot(ray.Direction, outwardNormal) < 0f;
-        if (FrontFace)
-        {
+        if (FrontFace){
             Normal = outwardNormal;
         }
-        else
-        {
+        else{
             Normal = -outwardNormal;
-        }
-    }
-}
+        } } }

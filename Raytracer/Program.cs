@@ -11,4 +11,4 @@ var camera = new Camera {
     AspectRatio = 16f / 9f,
     ImageWidth = 400,
 };
-camera.Render(world, "Raytracer/renders/tag03_welt.png");
+camera.Render(world, "Raytracer/renders/tag03_antialiasing.png");
