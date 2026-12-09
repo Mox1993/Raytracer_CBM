@@ -8,7 +8,7 @@ public class Sphere : IHittable {
         Center = center;
         Radius = radius;
     }
-    public bool Hit(in Ray ray, float tMin, float tMax, out HitRecord rec) {
+    public bool Hit(in Ray ray, Interval rayT, out HitRecord rec) {
         rec = default;
         Vector3 oc = Center - ray.Origin;
         float a = ray.Direction.LengthSquared();        // D·D
@@ -20,9 +20,9 @@ public class Sphere : IHittable {
         float sqrtd = MathF.Sqrt(discriminant);
         // Erst vorne - Dann hinten
         float root = (h - sqrtd) / a;
-        if (root <= tMin || root >= tMax) {
+        if (!rayT.Surrounds(root)) {
             root = (h + sqrtd) / a;
-            if (root <= tMin || root >= tMax)
+            if (!rayT.Surrounds(root))
                 return false;
         }
 
