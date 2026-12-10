@@ -63,7 +63,7 @@ public class Camera {
         // Keine Abpraller mehr übrig -> kein Licht
         if (depth <= 0)
             return Vector3.Zero;
-        if (world.Hit(ray, new Interval(0f, float.PositiveInfinity), out var rec)) {
+        if (world.Hit(ray, new Interval(0.001f, float.PositiveInfinity), out var rec)) {
             // Diffuse Streuung (Lambert): neuer Strahl in zufällige Richtung um die Normale
             var direction = rec.Normal + MathUtil.RandomUnitVector();
             var scattered = new Ray(rec.P, direction);
