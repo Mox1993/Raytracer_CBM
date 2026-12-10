@@ -79,6 +79,6 @@ public class Camera {
         // Himmelsverlauf
         var unit = Vector3.Normalize(ray.Direction);
         float a = 0.5f * (unit.Y + 1f); //[-1, 1] -> [0, 1]
-        return Vector3.Lerp(Vector3.One, new Vector3(0.5f, 0.7f, 1.0f), a); } }
+        return Vector3.Lerp(Vector3.One, new Vector3(1.0f, 0.2f, 0.2f), a); } } // Rot (vorher Blau: 0.5f, 0.7f, 1.0f)
 
 

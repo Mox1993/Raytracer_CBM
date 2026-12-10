@@ -7,4 +7,4 @@ var camera = new Camera {
     AspectRatio = 16f / 9f,
     ImageWidth = 400,
     MaxDepth = 50, };
-camera.Render(world, "Raytracer/renders/tag04_gamma2.png");
+camera.Render(world, "Raytracer/renders/tag04_d_himmel_rot.png");
