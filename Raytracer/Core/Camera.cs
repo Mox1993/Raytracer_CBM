@@ -24,14 +24,21 @@ public class Camera {
                 for (int s = 0; s < SamplesPerPixel; s++)
                     sum += RayColor(GetRay(i, j), MaxDepth, world);
                 Vector3 color = sum / SamplesPerPixel;
-                int ir = (int)(255.999f * color.X);
-                int ig = (int)(255.999f * color.Y);
-                int ib = (int)(255.999f * color.Z);
+                // Linear -> Gamma 2, dann auf [0, 1] begrenzen
+                var intensity = new Interval(0f, 1f);
+                float r = intensity.Clamp(LinearToGamma(color.X));
+                float g = intensity.Clamp(LinearToGamma(color.Y));
+                float b = intensity.Clamp(LinearToGamma(color.Z));
+                int ir = (int)(255.999f * r);
+                int ig = (int)(255.999f * g);
+                int ib = (int)(255.999f * b);
                 image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib); } }
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
         image.SaveAsPng(path); }
+    // Gamma 2: Wurzel ziehen, negative Werte -> 0
+    private static float LinearToGamma(float x) => x > 0f ? MathF.Sqrt(x) : 0f;
     private void Initialize() {
         _imageHeight = Math.Max(1, (int)(ImageWidth / AspectRatio));
         _center = Vector3.Zero;
