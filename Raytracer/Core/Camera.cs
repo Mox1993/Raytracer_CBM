@@ -7,6 +7,7 @@ public class Camera {
     public float AspectRatio { get; set; } = 16f / 9f; //Breite / Höhe
     public int ImageWidth { get; set; } = 400;         //Breite in Pixeln
     public int SamplesPerPixel { get; set; } = 100;    //Strahlen/Pixel
+    public int MaxDepth { get; set; } = 10;            //max. Abpraller/Strahl
     // Daraus berechnet
     private int _imageHeight;
     private Vector3 _center;      // Kameraposition
@@ -21,7 +22,7 @@ public class Camera {
                 // Viele Strahlen pro Pixel, Farben mitteln
                 var sum = Vector3.Zero;
                 for (int s = 0; s < SamplesPerPixel; s++)
-                    sum += RayColor(GetRay(i, j), world);
+                    sum += RayColor(GetRay(i, j), MaxDepth, world);
                 Vector3 color = sum / SamplesPerPixel;
                 int ir = (int)(255.999f * color.X);
                 int ig = (int)(255.999f * color.Y);
@@ -58,14 +59,19 @@ public class Camera {
                           + (i + offX) * _pixelDeltaU
                           + (j + offY) * _pixelDeltaV;
         return new Ray(_center, pixelSample - _center); }
-    private static Vector3 RayColor(in Ray ray, IHittable world) {
+    private static Vector3 RayColor(in Ray ray, int depth, IHittable world) {
+        // Keine Abpraller mehr übrig -> kein Licht
+        if (depth <= 0)
+            return Vector3.Zero;
         if (world.Hit(ray, new Interval(0f, float.PositiveInfinity), out var rec)) {
             // Diffuse Streuung (Lambert): neuer Strahl in zufällige Richtung um die Normale
             var direction = rec.Normal + MathUtil.RandomUnitVector();
             var scattered = new Ray(rec.P, direction);
             // Oberfläche wirft nur 50 % des Lichts zurück
-            return 0.5f * RayColor(scattered, world); }
+            return 0.5f * RayColor(scattered, depth - 1, world); }
         // Himmelsverlauf
         var unit = Vector3.Normalize(ray.Direction);
         float a = 0.5f * (unit.Y + 1f); //[-1, 1] -> [0, 1]
         return Vector3.Lerp(Vector3.One, new Vector3(0.5f, 0.7f, 1.0f), a); } }
+
+
