@@ -59,8 +59,12 @@ public class Camera {
                           + (j + offY) * _pixelDeltaV;
         return new Ray(_center, pixelSample - _center); }
     private static Vector3 RayColor(in Ray ray, IHittable world) {
-        if (world.Hit(ray, new Interval(0f, float.PositiveInfinity), out var rec))
-            return 0.5f * (rec.Normal + Vector3.One);
+        if (world.Hit(ray, new Interval(0f, float.PositiveInfinity), out var rec)) {
+            // Diffuse Streuung (Lambert): neuer Strahl in zufällige Richtung um die Normale
+            var direction = rec.Normal + MathUtil.RandomUnitVector();
+            var scattered = new Ray(rec.P, direction);
+            // Oberfläche wirft nur 50 % des Lichts zurück
+            return 0.5f * RayColor(scattered, world); }
         // Himmelsverlauf
         var unit = Vector3.Normalize(ray.Direction);
         float a = 0.5f * (unit.Y + 1f); //[-1, 1] -> [0, 1]
