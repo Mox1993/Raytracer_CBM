@@ -120,11 +120,11 @@ Am Ende von Woche 1 rendert der Raytracer matte und metallische Kugeln mit glatt
 
 ### Tag 4 – Matte Oberflächen
 
-- [ ] Zufallsvektor auf der Einheitskugel (Punkt im Würfel würfeln, bis er in der Kugel liegt, dann normalisieren)
-- [ ] Diffuse Streuung nach Lambert: neue Richtung = Normale + Zufallsvektor
-- [ ] Rekursion mit `maxDepth` (z. B. 10 beim Testen, 50 am Ende), bei Abbruch Schwarz zurückgeben
-- [ ] Shadow Acne beheben: t-Bereich erst ab `0.001` statt `0`
-- [ ] Gammakorrektur (Wurzel pro Farbkanal) und Werte auf 0–1 begrenzen
+- [x] Zufallsvektor auf der Einheitskugel (Punkt im Würfel würfeln, bis er in der Kugel liegt, dann normalisieren)
+- [x] Diffuse Streuung nach Lambert: neue Richtung = Normale + Zufallsvektor
+- [x] Rekursion mit `maxDepth` (z. B. 10 beim Testen, 50 am Ende), bei Abbruch Schwarz zurückgeben
+- [x] Shadow Acne beheben: t-Bereich erst ab `0.001` statt `0`
+- [x] Gammakorrektur (Wurzel pro Farbkanal) und Werte auf 0–1 begrenzen
 
 **Bild des Tages:** `tag04_diffus.png`, graue matte Kugeln mit weichen Schatten.
 

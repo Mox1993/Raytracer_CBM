@@ -7,7 +7,7 @@ public class Camera {
     public float AspectRatio { get; set; } = 16f / 9f; //Breite / Höhe
     public int ImageWidth { get; set; } = 400;         //Breite in Pixeln
     public int SamplesPerPixel { get; set; } = 100;    //Strahlen/Pixel
-    public int MaxDepth { get; set; } = 10;            //max. Abpraller/Strahl
+    public int MaxDepth { get; set; } = 50;            //max. Abpraller/Strahl
     // Daraus berechnet
     private int _imageHeight;
     private Vector3 _center;      // Kameraposition
