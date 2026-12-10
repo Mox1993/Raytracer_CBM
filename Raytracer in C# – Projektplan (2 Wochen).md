@@ -110,11 +110,11 @@ Am Ende von Woche 1 rendert der Raytracer matte und metallische Kugeln mit glatt
 
 ### Tag 3 – Mehrere Objekte und Antialiasing
 
-- [ ] `IHittable`, `HitRecord` und `Interval` anlegen
-- [ ] `HittableList`: alle Objekte prüfen, der nächste Treffer gewinnt (das obere t-Limit schrumpft mit jedem Treffer)
-- [ ] Innen oder außen: `FrontFace` aus dem Vorzeichen von `Dot(D, n)`, Normale immer gegen den Strahl drehen
-- [ ] Render-Code in die Klasse `Camera` verschieben
-- [ ] Antialiasing: mehrere Strahlen pro Pixel mit zufälligem Versatz, Farben mitteln
+- [x] `IHittable`, `HitRecord` und `Interval` anlegen
+- [x] `HittableList`: alle Objekte prüfen, der nächste Treffer gewinnt (das obere t-Limit schrumpft mit jedem Treffer)
+- [x] Innen oder außen: `FrontFace` aus dem Vorzeichen von `Dot(D, n)`, Normale immer gegen den Strahl drehen
+- [x] Render-Code in die Klasse `Camera` verschieben
+- [x] Antialiasing: mehrere Strahlen pro Pixel mit zufälligem Versatz, Farben mitteln
 
 **Bild des Tages:** `tag03_antialiasing.png`, eine Kugel auf einer großen „Boden“-Kugel mit glatten Kanten.
 
