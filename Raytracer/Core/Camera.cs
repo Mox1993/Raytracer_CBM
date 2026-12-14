@@ -71,14 +71,13 @@ public class Camera {
         if (depth <= 0)
             return Vector3.Zero;
         if (world.Hit(ray, new Interval(0.001f, float.PositiveInfinity), out var rec)) {
-            // Diffuse Streuung (Lambert): neuer Strahl in zufällige Richtung um die Normale
-            var direction = rec.Normal + MathUtil.RandomUnitVector();
-            var scattered = new Ray(rec.P, direction);
-            // Oberfläche wirft nur 50 % des Lichts zurück
-            return 0.5f * RayColor(scattered, depth - 1, world); }
+            // Das Material entscheidet: neuer Strahl + wie viel Licht pro Kanal übrig bleibt
+            if (rec.Material.Scatter(ray, rec, out var attenuation, out var scattered))
+                return attenuation * RayColor(scattered, depth - 1, world); // kanalweise R·R, G·G, B·B
+            return Vector3.Zero; } // verschluckt
         // Himmelsverlauf
         var unit = Vector3.Normalize(ray.Direction);
         float a = 0.5f * (unit.Y + 1f); //[-1, 1] -> [0, 1]
-        return Vector3.Lerp(Vector3.One, new Vector3(1.0f, 0.2f, 0.2f), a); } } // Rot (vorher Blau: 0.5f, 0.7f, 1.0f)
+        return Vector3.Lerp(Vector3.One, new Vector3(0.5f, 0.7f, 1.0f), a); } } // Blau (Variante 10.12.: Rot 1.0f, 0.2f, 0.2f)
 
 
