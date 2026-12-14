@@ -2,9 +2,9 @@
 
 Ein Raytracer in C#, gebaut nach *Ray Tracing in One Weekend* von Peter Shirley. Ein Projekt über zwei Wochen.
 
-![Tag 5](Raytracer/renders/tag05_metall.png)
+![Tag 6](Raytracer/renders/tag06_glas.png)
 
-*Tag 5: eine matte blaue Kugel zwischen zwei Metallkugeln, links Silber (leicht verschwommen), rechts Gold (fast matt).*
+*Tag 6: links eine hohle Glaskugel, in der Mitte eine matte blaue Kugel, rechts eine fast matte Goldkugel.*
 
 ## Starten
 
@@ -24,11 +24,11 @@ Hinweis: Mit `-c Release` bricht der Build ab, weil SixLabors.ImageSharp dort ei
 - Antialiasing (100 Samples pro Pixel)
 - Matte Oberflächen (Lambert) mit eigener Farbe (Albedo)
 - Metall mit einstellbarer Unschärfe (Fuzz)
+- Glas mit Brechung, Totalreflexion und Schlick-Näherung, auch als hohle Kugel
 - PNG-Ausgabe mit Gamma-Korrektur
 
 ## Ausblick
 
-- Glas (Brechung)
 - Frei positionierbare Kamera mit Tiefenunschärfe
 - Multithreading
 
@@ -43,7 +43,7 @@ Zwei Interfaces tragen das Projekt: `IHittable` für alles, was getroffen werden
 | `Core/Ray.cs` | Strahl mit Ursprung und Richtung |
 | `Core/HitRecord.cs` | Trefferdaten: Punkt, Normale, Abstand, Material |
 | `Core/Sphere.cs`, `Core/HittableList.cs` | Kugel und Liste von Objekten |
-| `Core/Lambertian.cs`, `Core/Metal.cs` | Materialien |
-| `Core/MathUtil.cs`, `Core/Interval.cs` | Zufallsvektoren und Hilfsfunktionen |
+| `Core/Lambertian.cs`, `Core/Metal.cs`, `Core/Dielectric.cs` | Materialien: matt, Metall, Glas |
+| `Core/MathUtil.cs`, `Core/Interval.cs` | Zufallsvektoren, Brechung und Hilfsfunktionen |
 
 Die Bilder in `Raytracer/renders/` zeigen den Fortschritt Tag für Tag.
