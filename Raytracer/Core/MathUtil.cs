@@ -14,4 +14,10 @@ public static class MathUtil {
     // true, wenn der Vektor in allen drei Komponenten fast 0 ist
     public static bool NearZero(Vector3 v) {
         const float eps = 1e-8f;
-        return MathF.Abs(v.X) < eps && MathF.Abs(v.Y) < eps && MathF.Abs(v.Z) < eps; } }
+        return MathF.Abs(v.X) < eps && MathF.Abs(v.Y) < eps && MathF.Abs(v.Z) < eps; }
+    // Brechung nach Snellius. uv: Strahlrichtung (Länge 1), n: Normale (Länge 1), ratio = η / η′
+    public static Vector3 Refract(Vector3 uv, Vector3 n, float ratio) {
+        float cosTheta = MathF.Min(Vector3.Dot(-uv, n), 1f);   // Min fängt Rundungsfehler ab
+        Vector3 rOutPerp = ratio * (uv + cosTheta * n);        // Anteil entlang der Fläche
+        Vector3 rOutParallel = -MathF.Sqrt(MathF.Abs(1f - rOutPerp.LengthSquared())) * n; // Rest, Länge 1
+        return rOutPerp + rOutParallel; } }
