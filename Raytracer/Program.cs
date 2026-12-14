@@ -3,7 +3,7 @@ using Raytracer.Core;
 var world = new HittableList();
 var materialGround = new Lambertian(new Vector3(0.8f, 0.8f, 0f));   // Gelb
 var materialCenter = new Lambertian(new Vector3(0.1f, 0.2f, 0.5f)); // Blau
-var materialLeft   = new Metal(new Vector3(0.8f, 0.8f, 0.8f), 0.6f); // Silber, leicht matt
+var materialLeft   = new Metal(new Vector3(0.8f, 0.8f, 0.8f), 0.3f); // Silber, leicht matt
 var materialRight  = new Metal(new Vector3(0.8f, 0.6f, 0.2f), 1.0f); // Gold, sehr matt
 world.Add(new Sphere(new Vector3(0f, -100.5f, -1f), 100f, materialGround)); // Boden
 world.Add(new Sphere(new Vector3(0f, 0f, -1.2f), 0.5f, materialCenter));    // Mitte
