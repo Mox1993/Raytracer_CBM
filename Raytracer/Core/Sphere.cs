@@ -4,9 +4,11 @@ namespace Raytracer.Core;
 public class Sphere : IHittable {
     public Vector3 Center { get; }
     public float Radius { get; }
-    public Sphere(Vector3 center, float radius) {
+    public IMaterial Material { get; }
+    public Sphere(Vector3 center, float radius, IMaterial material) {
         Center = center;
         Radius = radius;
+        Material = material;
     }
     public bool Hit(in Ray ray, Interval rayT, out HitRecord rec)
     {
@@ -32,6 +34,7 @@ public class Sphere : IHittable {
         rec.P = ray.At(root);
         Vector3 outwardnormal = (rec.P - Center) / Radius; //L 1 -> |P-Center| = R
         rec.SetFaceNormal(ray, outwardnormal);
+        rec.Material = Material;
         return true;
     }
 }

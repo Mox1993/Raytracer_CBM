@@ -6,6 +6,7 @@ public struct HitRecord {
     public Vector3 P;         // Trefferpunkt = ray.At(T)
     public Vector3 Normal;    // Normale
     public bool FrontFace;    // true = Strahl kam von außen
+    public IMaterial Material; // Material der getroffenen Kugel
     // outwardNormal muss Länge 1 haben und nach außen zeigen.
     public void SetFaceNormal(in Ray ray, Vector3 outwardNormal) {
         // Dot < 0 == Treffer von außen
