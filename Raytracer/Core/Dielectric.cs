@@ -16,7 +16,17 @@ public class Dielectric : IMaterial
         attenuation = Vector3.One;
         float ri = rec.FrontFace ? 1f / RefractionIndex : RefractionIndex;
         var unit = Vector3.Normalize(rayIn.Direction);
-        scattered = new Ray(rec.P, MathUtil.Refract(unit, rec.Normal, ri));
+
+        float cosTheta = MathF.Min(Vector3.Dot(-unit, rec.Normal), 1f);
+        float sinTheta = MathF.Sqrt(1f - cosTheta * cosTheta); // sin² + cos² = 1
+        // Snellius: sin θ′ = ri · sin θ. Über 1 gibt es keine Lösung -> Totalreflexion
+        bool cannotRefract = ri * sinTheta > 1f;
+
+        Vector3 direction = cannotRefract
+            ? Vector3.Reflect(unit, rec.Normal)
+            : MathUtil.Refract(unit, rec.Normal, ri);
+
+        scattered = new Ray(rec.P, direction);
         return true;
     }
 }
