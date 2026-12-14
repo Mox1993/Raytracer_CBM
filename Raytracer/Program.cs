@@ -3,8 +3,8 @@ using Raytracer.Core;
 var world = new HittableList();
 var materialGround = new Lambertian(new Vector3(0.8f, 0.8f, 0f));   // Gelb
 var materialCenter = new Lambertian(new Vector3(0.1f, 0.2f, 0.5f)); // Blau
-var materialLeft   = new Metal(new Vector3(0.8f, 0.8f, 0.8f));      // Silber
-var materialRight  = new Metal(new Vector3(0.8f, 0.6f, 0.2f));      // Gold
+var materialLeft   = new Metal(new Vector3(0.8f, 0.8f, 0.8f), 0.6f); // Silber, leicht matt
+var materialRight  = new Metal(new Vector3(0.8f, 0.6f, 0.2f), 1.0f); // Gold, sehr matt
 world.Add(new Sphere(new Vector3(0f, -100.5f, -1f), 100f, materialGround)); // Boden
 world.Add(new Sphere(new Vector3(0f, 0f, -1.2f), 0.5f, materialCenter));    // Mitte
 world.Add(new Sphere(new Vector3(-1f, 0f, -1f), 0.5f, materialLeft));       // links
@@ -13,4 +13,4 @@ var camera = new Camera {
     AspectRatio = 16f / 9f,
     ImageWidth = 400,
     MaxDepth = 50, };
-camera.Render(world, "Raytracer/renders/tag05_b_metall_glatt.png");
+camera.Render(world, "Raytracer/renders/tag05_metall2.png");
