@@ -130,8 +130,8 @@ Am Ende von Woche 1 rendert der Raytracer matte und metallische Kugeln mit glatt
 
 ### Tag 5 – Materialien und Meilenstein
 
-- [ ] `IMaterial` anlegen, Material im `HitRecord` mitgeben
-- [ ] `Lambertian` mit Albedo-Farbe
+- [x] `IMaterial` anlegen, Material im `HitRecord` mitgeben
+- [x] `Lambertian` mit Albedo-Farbe
 - [ ] `Metal` mit `Vector3.Reflect` und einem Fuzz-Wert für unscharfe Spiegelung
 - [ ] Szene: drei Kugeln (matt, Metall, unscharfes Metall) auf farbigem Boden
 - [ ] README mit erstem Bild, Zwischenstand committen
