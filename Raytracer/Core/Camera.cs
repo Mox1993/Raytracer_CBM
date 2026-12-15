@@ -8,6 +8,7 @@ public class Camera {
     public int ImageWidth { get; set; } = 400;         //Breite in Pixeln
     public int SamplesPerPixel { get; set; } = 100;    //Strahlen/Pixel
     public int MaxDepth { get; set; } = 50;            //max. Abpraller/Strahl
+    public float Vfov { get; set; } = 90f;             //senkrechter Blickwinkel in Grad
     // Daraus berechnet
     private int _imageHeight;
     private Vector3 _center;      // Kameraposition
@@ -42,9 +43,11 @@ public class Camera {
     private void Initialize() {
         _imageHeight = Math.Max(1, (int)(ImageWidth / AspectRatio));
         _center = Vector3.Zero;
-        // Viewport: Höhe fest, Breite aus dem tatsächlichen Seitenverhältnis
+        // Viewport: Höhe aus dem Blickwinkel, Breite aus dem tatsächlichen Seitenverhältnis
         const float focalLength = 1f; // Abstand Kamera <-> Viewport
-        const float viewportHeight = 2f;
+        float theta = Vfov * MathF.PI / 180f; // Grad -> Bogenmaß
+        float h = MathF.Tan(theta / 2f);
+        float viewportHeight = 2f * h * focalLength;
         float viewportWidth = viewportHeight * ImageWidth / _imageHeight;
         //Vektoren: U nach rechts, V nach unten
         var viewportU = new Vector3(viewportWidth, 0f, 0f);
