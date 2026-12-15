@@ -15,5 +15,9 @@ var camera = new Camera {
     AspectRatio = 16f / 9f,
     ImageWidth = 400,
     MaxDepth = 50,
-    Vfov = 90, };
-camera.Render(world, "Raytracer/renders/tag06_glas.png");
+    Vfov = 20,
+    LookFrom = new(-2f, 2f, 1f),
+    LookAt = new(0f, 0f, -1f),
+    DefocusAngle = 10f,
+    FocusDist = 3.4f, };
+camera.Render(world, "Raytracer/renders/tag07_b_unschaerfe.png");

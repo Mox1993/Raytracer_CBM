@@ -9,12 +9,20 @@ public class Camera {
     public int SamplesPerPixel { get; set; } = 100;    //Strahlen/Pixel
     public int MaxDepth { get; set; } = 50;            //max. Abpraller/Strahl
     public float Vfov { get; set; } = 90f;             //senkrechter Blickwinkel in Grad
+    public Vector3 LookFrom { get; set; } = Vector3.Zero;      //hier steht die Kamera
+    public Vector3 LookAt { get; set; } = new(0f, 0f, -1f);    //dahin schaut sie
+    public Vector3 VUp { get; set; } = Vector3.UnitY;          //was ist "oben"
+    public float DefocusAngle { get; set; } = 0f;      //Öffnungswinkel der Linse in Grad, 0 = alles scharf
+    public float FocusDist { get; set; } = 10f;        //Abstand zur scharfen Ebene
     // Daraus berechnet
     private int _imageHeight;
     private Vector3 _center;      // Kameraposition
     private Vector3 _pixel00Loc;  // Mitte von Pixel (0,0)
     private Vector3 _pixelDeltaU; // Schritt ein Pixel nach rechts
     private Vector3 _pixelDeltaV; // Schritt ein Pixel nach unten
+    private Vector3 _u, _v, _w;   // Kamera-Basis: rechts, oben, nach hinten (weg vom Blick)
+    private Vector3 _defocusDiskU; // Linsenscheibe: Radius-Vektor nach rechts
+    private Vector3 _defocusDiskV; // Linsenscheibe: Radius-Vektor nach oben
     public void Render(IHittable world, string path) {
         Initialize();
         using var image = new Image<Rgb24>(ImageWidth, _imageHeight);
@@ -42,25 +50,32 @@ public class Camera {
     private static float LinearToGamma(float x) => x > 0f ? MathF.Sqrt(x) : 0f;
     private void Initialize() {
         _imageHeight = Math.Max(1, (int)(ImageWidth / AspectRatio));
-        _center = Vector3.Zero;
+        _center = LookFrom;
         // Viewport: Höhe aus dem Blickwinkel, Breite aus dem tatsächlichen Seitenverhältnis
-        const float focalLength = 1f; // Abstand Kamera <-> Viewport
         float theta = Vfov * MathF.PI / 180f; // Grad -> Bogenmaß
         float h = MathF.Tan(theta / 2f);
-        float viewportHeight = 2f * h * focalLength;
+        float viewportHeight = 2f * h * FocusDist; // Viewport liegt in der scharfen Ebene
         float viewportWidth = viewportHeight * ImageWidth / _imageHeight;
+        //Kamera-Basis (Reihenfolge bei Cross wichtig, sonst Bild gespiegelt)
+        _w = Vector3.Normalize(LookFrom - LookAt);
+        _u = Vector3.Normalize(Vector3.Cross(VUp, _w));
+        _v = Vector3.Cross(_w, _u); // schon Länge 1, da _w und _u senkrecht und normiert
         //Vektoren: U nach rechts, V nach unten
-        var viewportU = new Vector3(viewportWidth, 0f, 0f);
-        var viewportV = new Vector3(0f, -viewportHeight, 0f);
+        var viewportU = viewportWidth * _u;
+        var viewportV = viewportHeight * -_v; // Minus, weil Pixel nach unten zählen
         //Schrittweite
         _pixelDeltaU = viewportU / ImageWidth;
         _pixelDeltaV = viewportV / _imageHeight;
         //Ecke, oben, links v. Viewport & Camera center
         var viewportUpperLeft = _center
-                                - new Vector3(0f, 0f, focalLength)
+                                - FocusDist * _w
                                 - viewportU / 2f
                                 - viewportV / 2f;
-        _pixel00Loc = viewportUpperLeft + 0.5f * (_pixelDeltaU + _pixelDeltaV); }
+        _pixel00Loc = viewportUpperLeft + 0.5f * (_pixelDeltaU + _pixelDeltaV);
+        //Linsenscheibe für Tiefenunschärfe
+        float defocusRadius = FocusDist * MathF.Tan(DefocusAngle / 2f * MathF.PI / 180f);
+        _defocusDiskU = _u * defocusRadius;
+        _defocusDiskV = _v * defocusRadius; }
     //Strahl durch zufällige Stelle innerhalb von Pixel
     private Ray GetRay(int i, int j) {
         float offX = Random.Shared.NextSingle() - 0.5f; // -0.5 .. +0.5
@@ -68,7 +83,12 @@ public class Camera {
         var pixelSample = _pixel00Loc
                           + (i + offX) * _pixelDeltaU
                           + (j + offY) * _pixelDeltaV;
-        return new Ray(_center, pixelSample - _center); }
+        var origin = DefocusAngle <= 0f ? _center : DefocusDiskSample();
+        return new Ray(origin, pixelSample - origin); }
+    //Zufälliger Startpunkt auf der Linsenscheibe um die Kamera
+    private Vector3 DefocusDiskSample() {
+        var p = MathUtil.RandomInUnitDisk();
+        return _center + p.X * _defocusDiskU + p.Y * _defocusDiskV; }
     private static Vector3 RayColor(in Ray ray, int depth, IHittable world) {
         // Keine Abpraller mehr übrig -> kein Licht
         if (depth <= 0)

@@ -11,6 +11,12 @@ public static class MathUtil {
             // Nur Punkte innerhalb der Kugel behalten, aber nicht zu nah an der Mitte
             if (lenSq > 1e-30f && lenSq <= 1f) {
                 return p / MathF.Sqrt(lenSq); } } }
+    // Zufälliger Punkt in der Einheitsscheibe (z = 0), nicht normalisiert
+    public static Vector3 RandomInUnitDisk() {
+        while (true) {
+            var p = new Vector3(RandomMinusOneToOne(), RandomMinusOneToOne(), 0f);
+            if (p.LengthSquared() < 1f)
+                return p; } }
     // true, wenn der Vektor in allen drei Komponenten fast 0 ist
     public static bool NearZero(Vector3 v) {
         const float eps = 1e-8f;
