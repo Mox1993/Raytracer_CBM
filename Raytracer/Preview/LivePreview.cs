@@ -5,7 +5,7 @@ namespace Raytracer.Preview;
 public static class LivePreview {
     public static void Run(IHittable world, Camera camera, Action beiR) {
         //Vorschau-Kamera
-        camera.ImageWidth = 1280;
+        camera.ImageWidth = 1920;
         camera.SamplesPerPixel = 100;
         camera.MaxDepth = 50;
         camera.DefocusAngle = 0f;
@@ -15,7 +15,7 @@ public static class LivePreview {
         var pixels = new Color[w * h];  // fertige Bytes -> Fenster
         int passes = 0;
         const int maxPasses = 100;
-        int fensterB = 1280, fensterH = 720;
+        int fensterB = 1920, fensterH = 1080;
         Raylib.InitWindow(fensterB, fensterH, "Raytracer – Live-Vorschau");
         Raylib.SetTargetFPS(60);
         // Textur = Bild auf GK
