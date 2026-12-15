@@ -16,6 +16,7 @@ public class Camera {
     public float FocusDist { get; set; } = 10f;        //Abstand zur scharfen Ebene
     // Daraus berechnet
     private int _imageHeight;
+    public int ImageHeight => _imageHeight; // stimmt erst nach Initialize()
     private Vector3 _center;      // Kameraposition
     private Vector3 _pixel00Loc;  // Mitte von Pixel (0,0)
     private Vector3 _pixelDeltaU; // Schritt ein Pixel nach rechts
@@ -32,23 +33,23 @@ public class Camera {
                 var sum = Vector3.Zero;
                 for (int s = 0; s < SamplesPerPixel; s++)
                     sum += RayColor(GetRay(i, j), MaxDepth, world);
-                Vector3 color = sum / SamplesPerPixel;
-                // Linear -> Gamma 2, dann auf [0, 1] begrenzen
-                var intensity = new Interval(0f, 1f);
-                float r = intensity.Clamp(LinearToGamma(color.X));
-                float g = intensity.Clamp(LinearToGamma(color.Y));
-                float b = intensity.Clamp(LinearToGamma(color.Z));
-                int ir = (int)(255.999f * r);
-                int ig = (int)(255.999f * g);
-                int ib = (int)(255.999f * b);
-                image[i, j] = new Rgb24((byte)ir, (byte)ig, (byte)ib); } }
+                var (r, g, b) = ToBytes(sum / SamplesPerPixel);
+                image[i, j] = new Rgb24(r, g, b); } }
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
         image.SaveAsPng(path); }
+    // Gemittelte Farbe -> Bytes: Linear -> Gamma 2, auf [0, 1] begrenzen, auf 0..255 strecken
+    public static (byte R, byte G, byte B) ToBytes(Vector3 color) {
+        var intensity = new Interval(0f, 1f);
+        float r = intensity.Clamp(LinearToGamma(color.X));
+        float g = intensity.Clamp(LinearToGamma(color.Y));
+        float b = intensity.Clamp(LinearToGamma(color.Z));
+        return ((byte)(255.999f * r), (byte)(255.999f * g), (byte)(255.999f * b)); }
     // Gamma 2: Wurzel ziehen, negative Werte -> 0
     private static float LinearToGamma(float x) => x > 0f ? MathF.Sqrt(x) : 0f;
-    private void Initialize() {
+    // Einstellungen geändert -> neu aufrufen
+    public void Initialize() {
         _imageHeight = Math.Max(1, (int)(ImageWidth / AspectRatio));
         _center = LookFrom;
         // Viewport: Höhe aus dem Blickwinkel, Breite aus dem tatsächlichen Seitenverhältnis
