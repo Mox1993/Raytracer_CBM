@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Raytracer.Core;
+using Raytracer.Preview;
 var world = new HittableList();
 var materialGround = new Lambertian(new Vector3(0.8f, 0.8f, 0f));   // Gelb
 var materialCenter = new Lambertian(new Vector3(0.1f, 0.2f, 0.5f)); // Blau
@@ -20,4 +21,7 @@ var camera = new Camera {
     LookAt = new(0f, 0f, -1f),
     DefocusAngle = 10f,
     FocusDist = 3.4f, };
-camera.Render(world, "Raytracer/renders/tag07_b_unschaerfe.png");
+if (args.Contains("--live"))
+    LivePreview.Run(world, camera);
+else
+    camera.Render(world, "Raytracer/renders/tag07_b_unschaerfe.png");
