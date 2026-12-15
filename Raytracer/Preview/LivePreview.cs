@@ -17,6 +17,7 @@ public static class LivePreview {
         const int maxPasses = 100;
         int fensterB = 1280, fensterH = 720;
         Raylib.InitWindow(fensterB, fensterH, "Raytracer – Live-Vorschau");
+        Raylib.SetTargetFPS(60);
         // Textur = Bild auf der Grafikkarte, geht erst bei offenem Fenster
         var img = Raylib.GenImageColor(w, h, Color.Black);
         var texture = Raylib.LoadTextureFromImage(img);
@@ -32,11 +33,13 @@ public static class LivePreview {
                     pixels[k] = new Color(r, g, b, (byte)255); }
                 Raylib.UpdateTexture(texture, pixels); }
             Raylib.BeginDrawing();
+
             Raylib.ClearBackground(Color.Black);
             var quelle = new Rectangle(0, 0, w, h);     // ganze Textur
             var ziel = new Rectangle(0, 0, fensterB, fensterH);   // ganzes Fenster
             Raylib.DrawTexturePro(texture, quelle, ziel, Vector2.Zero, 0f, Color.White);
             Raylib.DrawText($"Samples: {passes}", 10, 10, 20, Color.White);
+            Raylib.DrawFPS(10, 40);
             Raylib.EndDrawing(); }
         Raylib.UnloadTexture(texture);
         Raylib.CloseWindow(); } }
