@@ -25,10 +25,16 @@ if (args.Contains("--live"))
     LivePreview.Run(world, camera, () => { // bei Taste R: Farben neu würfeln
         materialGround.Albedo = ZufallsFarbe();
         materialCenter.Albedo = ZufallsFarbe();
-        materialRight.Albedo  = ZufallsFarbe(); });
+        materialRight.Albedo  = ZufallsFarbe();
+        camera.SkyColor       = HelleZufallsFarbe(); });
 else
     camera.Render(world, "Raytracer/renders/tag07_b_unschaerfe.png");
 // Jeder Kanal zufällig 0..1
 static Vector3 ZufallsFarbe() => new(Random.Shared.NextSingle(),
                                      Random.Shared.NextSingle(),
                                      Random.Shared.NextSingle());
+// Blasser Farbton für den Himmel: ein Kanal 1, einer 0.5, einer dazwischen -> nie grau oder dunkel
+static Vector3 HelleZufallsFarbe() {
+    float[] kanaele = [0.5f, 0.5f + 0.5f * Random.Shared.NextSingle(), 1f];
+    Random.Shared.Shuffle(kanaele); // zufällig auf R, G, B verteilen
+    return new Vector3(kanaele[0], kanaele[1], kanaele[2]); }

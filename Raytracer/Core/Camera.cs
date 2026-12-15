@@ -14,6 +14,7 @@ public class Camera {
     public Vector3 VUp { get; set; } = Vector3.UnitY;          //was ist "oben"
     public float DefocusAngle { get; set; } = 0f;      //Öffnungswinkel der Linse in Grad, 0 = alles scharf
     public float FocusDist { get; set; } = 10f;        //Abstand zur scharfen Ebene
+    public Vector3 SkyColor { get; set; } = new(0.5f, 0.7f, 1.0f); //Himmel oben (Blau), nach unten Verlauf zu Weiß
     // Daraus berechnet
     private int _imageHeight;
     public int ImageHeight => _imageHeight; // stimmt erst nach Initialize()
@@ -95,7 +96,7 @@ public class Camera {
     private Vector3 DefocusDiskSample() {
         var p = MathUtil.RandomInUnitDisk();
         return _center + p.X * _defocusDiskU + p.Y * _defocusDiskV; }
-    private static Vector3 RayColor(in Ray ray, int depth, IHittable world) {
+    private Vector3 RayColor(in Ray ray, int depth, IHittable world) {
         // Keine Abpraller mehr übrig -> kein Licht
         if (depth <= 0)
             return Vector3.Zero;
@@ -107,6 +108,6 @@ public class Camera {
         // Himmelsverlauf
         var unit = Vector3.Normalize(ray.Direction);
         float a = 0.5f * (unit.Y + 1f); //[-1, 1] -> [0, 1]
-        return Vector3.Lerp(Vector3.One, new Vector3(0.5f, 0.7f, 1.0f), a); } } // Blau
+        return Vector3.Lerp(Vector3.One, SkyColor, a); } } // unten Weiß, oben SkyColor
 
 
