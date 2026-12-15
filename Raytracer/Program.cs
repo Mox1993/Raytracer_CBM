@@ -23,10 +23,16 @@ var camera = new Camera {
     FocusDist = 3.4f, };
 if (args.Contains("--live"))
     LivePreview.Run(world, camera, () => { // bei Taste R: Farben neu würfeln
-        materialGround.Albedo = ZufallsFarbe();
         materialCenter.Albedo = ZufallsFarbe();
         materialRight.Albedo  = ZufallsFarbe();
-        camera.SkyColor       = HelleZufallsFarbe(); });
+        // Boden und Himmel gemeinsam würfeln, bis sich die Farbtöne klar unterscheiden
+        Vector3 boden, himmel;
+        do {
+            boden  = ZufallsFarbe();
+            himmel = HelleZufallsFarbe();
+        } while (AehnlicherFarbton(boden * himmel, himmel)); // boden * himmel: so sieht der Boden im Himmelslicht aus
+        materialGround.Albedo = boden;
+        camera.SkyColor       = himmel; });
 else
     camera.Render(world, "Raytracer/renders/tag07_b_unschaerfe.png");
 // Jeder Kanal zufällig 0..1
@@ -38,3 +44,8 @@ static Vector3 HelleZufallsFarbe() {
     float[] kanaele = [0.5f, 0.5f + 0.5f * Random.Shared.NextSingle(), 1f];
     Random.Shared.Shuffle(kanaele); // zufällig auf R, G, B verteilen
     return new Vector3(kanaele[0], kanaele[1], kanaele[2]); }
+// Grauanteil abziehen -> übrig bleibt die Richtung des Farbtons. Skalarprodukt >= 0: höchstens 90° auseinander (oder grau)
+static bool AehnlicherFarbton(Vector3 a, Vector3 b) {
+    var tonA = a - new Vector3((a.X + a.Y + a.Z) / 3f);
+    var tonB = b - new Vector3((b.X + b.Y + b.Z) / 3f);
+    return Vector3.Dot(tonA, tonB) >= 0f; }
