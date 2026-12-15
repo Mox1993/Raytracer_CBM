@@ -25,7 +25,7 @@ public static class LivePreview {
         while (!Raylib.WindowShouldClose()) { // Esc
             // Wie "krass" ist die Bewegung
             float dt = Raylib.GetFrameTime();     // Sekunden seit dem letzten Frame
-            float schritt = 2f * dt;            // [x] Einheit pro Sekunde
+            float schritt = 10f * dt;            // [x] Einheit pro Sekunde
             float winkel  = MathF.PI / 3f * dt;   // [x°] pro Sekunde
             // Richtungen der Kamera
             var blick = camera.LookAt - camera.LookFrom;

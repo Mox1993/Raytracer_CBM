@@ -2,7 +2,7 @@
 using Raytracer.Core;
 using Raytracer.Preview;
 var world = new HittableList();
-var materialGround = new Lambertian(new Vector3(0.8f, 0.8f, 0f));   // Gelb
+var materialGround = new Checker(new Vector3(0.8f, 0.8f, 0f), 0.5f); // Gelb/Schwarz
 var materialCenter = new Lambertian(new Vector3(0.1f, 0.2f, 0.5f)); // Blau
 var materialLeft   = new Dielectric(1.5f);                           // Glas
 var materialBubble = new Dielectric(1.00f / 1.50f);                  // Luft in Glas
