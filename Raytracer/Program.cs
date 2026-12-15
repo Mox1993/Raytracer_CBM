@@ -15,7 +15,6 @@ world.Add(new Sphere(new Vector3(1f, 0f, -1f), 0.5f, materialRight));       // r
 var camera = new Camera {
     AspectRatio = 16f / 9f,
     ImageWidth = 400,
-    SamplesPerPixel = 10,
     MaxDepth = 50,
     Vfov = 20,
     LookFrom = new(-2f, 2f, 1f),

@@ -39,6 +39,11 @@ public class Camera {
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
         image.SaveAsPng(path); }
+    // Ein Durchgang: 1 Strahl pro Pixel, auf den Puffer addieren
+    public void RenderPass(IHittable world, Vector3[] accum) {
+        Parallel.For(0, _imageHeight, j => {
+            for (int i = 0; i < ImageWidth; i++)
+                accum[j * ImageWidth + i] += RayColor(GetRay(i, j), MaxDepth, world); }); }
     // Gemittelte Farbe -> Bytes: Linear -> Gamma 2, auf [0, 1] begrenzen, auf 0..255 strecken
     public static (byte R, byte G, byte B) ToBytes(Vector3 color) {
         var intensity = new Interval(0f, 1f);
