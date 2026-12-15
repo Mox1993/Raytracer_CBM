@@ -2,7 +2,7 @@ using System.Numerics;
 namespace Raytracer.Core;
 // Spiegelnde Oberfläche: Einfallswinkel = Ausfallswinkel, optional verschwommen (Fuzz).
 public class Metal : IMaterial {
-    public Vector3 Albedo { get; } // Färbung des Spiegelbilds pro Kanal (R, G, B je 0..1)
+    public Vector3 Albedo { get; set; } // Färbung des Spiegelbilds pro Kanal (R, G, B je 0..1)
     public float Fuzz { get; }     // 0 = perfekter Spiegel, 1 = sehr matt
     public Metal(Vector3 albedo, float fuzz) {
         Albedo = albedo;

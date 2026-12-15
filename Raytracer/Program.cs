@@ -22,6 +22,13 @@ var camera = new Camera {
     DefocusAngle = 10f,
     FocusDist = 3.4f, };
 if (args.Contains("--live"))
-    LivePreview.Run(world, camera);
+    LivePreview.Run(world, camera, () => { // bei Taste R: Farben neu würfeln
+        materialGround.Albedo = ZufallsFarbe();
+        materialCenter.Albedo = ZufallsFarbe();
+        materialRight.Albedo  = ZufallsFarbe(); });
 else
     camera.Render(world, "Raytracer/renders/tag07_b_unschaerfe.png");
+// Jeder Kanal zufällig 0..1
+static Vector3 ZufallsFarbe() => new(Random.Shared.NextSingle(),
+                                     Random.Shared.NextSingle(),
+                                     Random.Shared.NextSingle());
