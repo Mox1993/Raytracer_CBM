@@ -8,7 +8,7 @@ In 10 Arbeitstagen entsteht ein Raytracer in C#, der eine Szene mit matten, meta
 
 - **Mindestziel (bis Tag 5):** mehrere Kugeln, Antialiasing, matte und metallische Oberflächen, PNG-Ausgabe
 - **Wunschziel (bis Tag 9):** Glas, frei positionierbare Kamera mit Tiefenunschärfe, Multithreading, Szene aus JSON
-- **Bonus, nur bei Zeit:** Ebenen, Kommandozeilen-Parameter, Fortschrittsanzeige
+- **Bonus, nur bei Zeit:** Ebenen, Kommandozeilen-Parameter, Fortschrittsanzeige, Live-Vorschau mit Pfeiltasten (Bonus-Tag 7)
 
 | Bereich | Wahl | Grund |
 | --- | --- | --- |
@@ -55,6 +55,8 @@ Raytracer/
 ├── Rendering/
 │   ├── Camera.cs         // Strahlen erzeugen, Render-Schleife
 │   └── ImageWriter.cs    // PPM und PNG
+├── Preview/
+│   └── LivePreview.cs    // Bonus: Fenster, Pfeiltasten, progressives Rendern
 ├── Scenes/
 │   ├── SceneLoader.cs
 │   └── final.json
@@ -132,10 +134,10 @@ Am Ende von Woche 1 rendert der Raytracer matte und metallische Kugeln mit glatt
 
 - [x] `IMaterial` anlegen, Material im `HitRecord` mitgeben
 - [x] `Lambertian` mit Albedo-Farbe
-- [ ] `Metal` mit `Vector3.Reflect` und einem Fuzz-Wert für unscharfe Spiegelung
-- [ ] Szene: drei Kugeln (matt, Metall, unscharfes Metall) auf farbigem Boden
-- [ ] README mit erstem Bild, Zwischenstand committen
-- [ ] Rest des Tages: Rückstand aus Tag 1–4 aufholen
+- [x] `Metal` mit `Vector3.Reflect` und einem Fuzz-Wert für unscharfe Spiegelung
+- [x] Szene: drei Kugeln (matt, Metall, unscharfes Metall) auf farbigem Boden
+- [x] README mit erstem Bild, Zwischenstand committen
+- [x] Rest des Tages: Rückstand aus Tag 1–4 aufholen
 
 **Bild des Tages:** `tag05_metall.png`. **Meilenstein: Mindestziel erreicht.** Läuft es hier deutlich hinterher, gilt ab sofort die Kürzungsliste unter *Stolperfallen*.
 
@@ -145,11 +147,11 @@ In Woche 2 kommen Glas, eine echte Kamera und Multithreading dazu. Ab Tag 9 komm
 
 ### Tag 6 – Glas
 
-- [ ] `Dielectric` mit Brechungsindex (Glas: 1.5)
-- [ ] Eigene `Refract`-Funktion nach Snellius schreiben (`System.Numerics` hat keine)
-- [ ] Totalreflexion: Ist `ratio * sinθ > 1`, wird reflektiert statt gebrochen
-- [ ] Schlick-Näherung: mit Wahrscheinlichkeit R reflektieren, sonst brechen
-- [ ] Luftblase in Glas: innere Kugel mit Brechungsindex 1/1.5
+- [x] `Dielectric` mit Brechungsindex (Glas: 1.5)
+- [x] Eigene `Refract`-Funktion nach Snellius schreiben (`System.Numerics` hat keine)
+- [x] Totalreflexion: Ist `ratio * sinθ > 1`, wird reflektiert statt gebrochen
+- [x] Schlick-Näherung: mit Wahrscheinlichkeit R reflektieren, sonst brechen
+- [x] Luftblase in Glas: innere Kugel mit Brechungsindex 1/1.5
 
 **Bild des Tages:** `tag06_glas.png`, Glas, Metall und matt nebeneinander.
 
@@ -157,11 +159,99 @@ In Woche 2 kommen Glas, eine echte Kamera und Multithreading dazu. Ab Tag 9 komm
 
 ### Tag 7 – Kamera
 
-- [ ] Vertikaler Blickwinkel (FOV) über `tan(θ/2)`
-- [ ] `lookFrom`, `lookAt`, `vUp` → Kamera-Basis u, v, w über das Kreuzprodukt
-- [ ] Tiefenunschärfe: Strahlen starten zufällig in einer Linsenscheibe (`defocusAngle`, `focusDist`)
+- [x] Vertikaler Blickwinkel (FOV) über `tan(θ/2)`
+- [x] `lookFrom`, `lookAt`, `vUp` → Kamera-Basis u, v, w über das Kreuzprodukt
+- [x] Tiefenunschärfe: Strahlen starten zufällig in einer Linsenscheibe (`defocusAngle`, `focusDist`)
 
 **Bild des Tages:** `tag07_kamera.png`, dieselbe Szene schräg von oben, vordere Kugel unscharf.
+
+### Bonus-Tag 7 – Live-Vorschau mit Pfeiltasten
+
+Die Szene erscheint in einem Fenster, und mit den Pfeiltasten bewegst du die Kamera. Es geht nicht um flüssige 30 fps: Ruckeln ist in Ordnung, wichtig ist nur, wie die Szene von der neuen Position aussieht. Der Trick heißt **progressives Rendern**: Nach jeder Bewegung kommt sofort ein grobes Bild mit 1 Sample pro Pixel, danach wird es Durchgang für Durchgang schärfer, bis du die nächste Taste drückst.
+
+**Bausteine:**
+
+- Fenster und Tasten: [Raylib-cs](https://github.com/raylib-cs/raylib-cs) (NuGet `Raylib-cs`, Version 8.x läuft mit .NET 10). Kein Fenster-Framework, nur eine Schleife: Tasten lesen → rechnen → Bild zeigen.
+- Die Tag-7-Kamera bleibt, wie sie ist. Eine Taste ändert nur `LookFrom` und `LookAt`, danach wird `Initialize()` neu aufgerufen.
+- Statt `Render(world, path)`, das ein PNG speichert, gibt es `RenderPass(world, puffer)`: ein Durchgang mit 1 Sample pro Pixel, der in einen `Vector3[]`-Puffer **aufaddiert**. Das Bild ist dann `puffer[k] / anzahlDurchgänge`, genau wie das Mitteln beim Antialiasing an Tag 3, nur über mehrere Bilder verteilt.
+- `Parallel.For` über die Bildzeilen wird hier vorgezogen. Tag 8 misst dann nur noch und baut dasselbe in `Render` ein.
+- `ImageSharp` bleibt unverändert auf 3.1.12 und wird nur für `Render(world, path)` gebraucht.
+
+**Schritt 1 – Raylib-cs einbinden und ein leeres Fenster öffnen**
+
+- [ ] `dotnet add Raytracer package Raylib-cs` (die `ImageSharp`-Zeile in der `.csproj` nicht anfassen)
+- [ ] Neue Datei `Raytracer/Preview/LivePreview.cs` mit einer statischen Methode `Run(IHittable world, Camera camera)`
+- [ ] Darin die Grundschleife: Fenster öffnen, solange es offen ist zeichnen, am Ende schließen
+
+```csharp
+Raylib.InitWindow(960, 540, "Raytracer – Live-Vorschau");
+while (!Raylib.WindowShouldClose()) {
+    Raylib.BeginDrawing();
+    Raylib.ClearBackground(Color.Black);
+    // Schritt 4: Bild zeichnen
+    Raylib.EndDrawing(); }
+Raylib.CloseWindow();
+```
+
+- [ ] In `Program.cs` umschalten: mit `dotnet run -- --live` startet die Vorschau, ohne Parameter wird wie bisher das PNG gerendert (`args.Contains("--live")`)
+
+**Achtung:** Raylib-cs und ImageSharp haben beide eine Klasse `Color` und eine Klasse `Image`. Deshalb in `LivePreview.cs` nur `using Raylib_cs;` schreiben und kein ImageSharp, in `Camera.cs` umgekehrt.
+
+**Schritt 2 – Kamera für die Vorschau öffnen**
+
+- [ ] `Initialize()` von `private` auf `public` stellen, damit die Vorschau es nach jeder Bewegung aufrufen kann
+- [ ] Die berechnete Bildhöhe nach außen geben: `public int ImageHeight => _imageHeight;`
+- [ ] Die Umrechnung „linear → Gamma → 0–255“ aus `Render` in eine eigene Methode ziehen, z. B. `public static (byte R, byte G, byte B) ToBytes(Vector3 color)`. `Render` und die Vorschau nutzen dann dieselbe Umrechnung, und `Render` liefert weiter dasselbe Bild.
+
+**Prüfen:** `dotnet run` ohne `--live` erzeugt danach exakt das gleiche PNG wie vorher.
+
+**Schritt 3 – `RenderPass`: ein Durchgang in einen Puffer**
+
+- [ ] Neue Methode in `Camera`: `public void RenderPass(IHittable world, Vector3[] accum)`
+- [ ] Ein Strahl pro Pixel (`GetRay(i, j)` + `RayColor`), Ergebnis auf `accum[j * ImageWidth + i]` **addieren**, nicht zuweisen
+- [ ] Die äußere Schleife über `j` durch `Parallel.For(0, _imageHeight, j => { ... })` ersetzen. Jede Zeile schreibt nur in ihre eigenen Pufferstellen, deshalb braucht es kein `lock`.
+- [ ] `Initialize()` wird hier **nicht** aufgerufen. Das macht die Vorschau nur, wenn sich die Kamera bewegt hat.
+
+**Warum das sicher ist:** `GetRay` nutzt schon `Random.Shared` (thread-sicher), und während eines Durchgangs ändert niemand die Kamera, weil Tasten erst zwischen zwei Durchgängen gelesen werden.
+
+**Schritt 4 – Puffer ins Fenster bringen**
+
+- [ ] Vorschau-Kamera klein halten: `ImageWidth = 320` (ergibt 320 × 180), `MaxDepth = 10`, `DefocusAngle = 0` (die Fokusebene wandert beim Laufen nicht mit, unscharf wäre also fast alles)
+- [ ] Puffer anlegen: `var accum = new Vector3[w * h];` und `var pixels = new Color[w * h];` plus ein Zähler `int passes = 0;`
+- [ ] Einmal eine Textur in Bildgröße erzeugen: `Raylib.GenImageColor(w, h, Color.Black)` → `Raylib.LoadTextureFromImage(...)` → `Raylib.UnloadImage(...)`
+- [ ] Pro Schleifendurchlauf: `camera.RenderPass(world, accum); passes++;`, dann für jedes Pixel `accum[k] / passes` → `Camera.ToBytes` → `pixels[k] = new Color(r, g, b, (byte)255);` und `Raylib.UpdateTexture(texture, pixels);`
+- [ ] Hochskaliert zeichnen: `Raylib.DrawTexturePro(texture, quelle, ziel, Vector2.Zero, 0f, Color.White)` mit `quelle = new Rectangle(0, 0, w, h)` und `ziel = new Rectangle(0, 0, 960, 540)`. Mit `Raylib.SetTextureFilter(texture, TextureFilter.Point)` bleiben die Pixel kantig statt verschwommen.
+- [ ] Info-Zeile oben links: `Raylib.DrawText($"Samples: {passes}", 10, 10, 20, Color.White);`
+
+**Prüfen:** Ohne Tastendruck wird das Bild sichtbar ruhiger, das Rauschen sinkt mit der Wurzel der Durchgänge. Ab etwa 100 Durchgängen (`passes < maxPasses`) nicht weiter rechnen, sonst läuft der Lüfter ohne sichtbaren Gewinn.
+
+**Schritt 5 – Pfeiltasten bewegen die Kamera**
+
+- [ ] Vor jedem Durchgang Tasten lesen. `Raylib.IsKeyDown(KeyboardKey.Up)` gilt, solange die Taste gedrückt ist.
+- [ ] Blickrichtung und Abstand merken: `var forward = Vector3.Normalize(LookAt - LookFrom);`
+- [ ] ↑ / ↓: vorwärts / rückwärts gehen, `LookFrom` **und** `LookAt` um `± schritt * forward` verschieben (sonst dreht sich die Kamera statt zu laufen)
+- [ ] ← / →: um die Hochachse drehen. Die Blickrichtung mit `Vector3.Transform(forward, Quaternion.CreateFromAxisAngle(VUp, winkel))` drehen und `LookAt = LookFrom + abstand * neueRichtung` setzen. `LookFrom` bleibt stehen.
+- [ ] Optional: `W` / `S` hoch und runter (beide Punkte um `± schritt * VUp`), `+` / `-` für `Vfov` (Zoom)
+- [ ] Hat sich etwas geändert: `camera.Initialize(); Array.Clear(accum); passes = 0;`. Ohne das Zurücksetzen verschmiert das alte Bild mit dem neuen.
+- [ ] Schrittweite und Winkel mit `Raylib.GetFrameTime()` malnehmen, dann bewegt sich die Kamera gleich schnell, egal wie lange ein Durchgang dauert. Startwerte: 1.5 Einheiten und 60° pro Sekunde.
+
+**Achtung:** Nie genau senkrecht nach oben oder unten schauen. Ist die Blickrichtung parallel zu `VUp`, ist `Cross(VUp, w)` der Nullvektor, `Normalize` liefert NaN und das Bild wird schwarz. Mit ← / → um die Hochachse kann das nicht passieren, beim optionalen Hoch-/Runterneigen schon.
+
+**Schritt 6 – Ansicht festhalten**
+
+- [ ] Taste `C`: aktuelle `LookFrom`, `LookAt` und `Vfov` in der Konsole ausgeben, fertig zum Einfügen in `Program.cs`
+- [ ] Taste `P`: `Raylib.TakeScreenshot("tag07_bonus_live.png")` speichert das Fenster als Bild
+- [ ] Optional: Taste `Enter` rendert die aktuelle Ansicht groß mit `camera.Render(world, path)` (vorher `ImageWidth` und `SamplesPerPixel` hochsetzen, danach zurück und `Initialize()`). Das Fenster friert so lange ein, das ist in Ordnung.
+
+**Schritt 7 – Aufräumen und committen**
+
+- [ ] Kurze Bedienhilfe im Fenster oder in der README: „Pfeile: gehen/drehen, W/S: hoch/runter, C: Position ausgeben, P: Screenshot“
+- [ ] README: Abschnitt „Live-Vorschau“ mit `dotnet run --project Raytracer -- --live`
+- [ ] Ein Commit pro Schritt, z. B. „Raylib-Fenster“, „RenderPass mit Akkumulator“, „Pfeiltasten“
+
+**Bild des Tages:** `tag07_bonus_live.png`, ein Screenshot der Vorschau, am besten zusätzlich ein kurzes Bildschirmvideo vom Herumlaufen für die Präsentation.
+
+**Kein Bug:** Direkt nach einer Bewegung ist das Bild stark verrauscht. Das ist der 1-Sample-Durchgang. Steht die Kamera still, wird es von selbst glatter.
 
 ### Tag 8 – Performance und Szenen
 
@@ -234,6 +324,9 @@ Die meisten Fehler im Raytracer zeigen sich nicht als Exception, sondern als sel
 | Einzelne weiße oder schwarze Ausreißer | NaN durch Normalisieren eines Nullvektors | Bei Lambert: Richtung ≈ 0 → Normale nehmen |
 | Mit mehreren Threads langsamer | `lock` pro Pixel oder geteiltes `new Random()` | `Random.Shared`, Zeilen ohne Lock in eigene Pufferbereiche |
 | Starkes Rauschen | Zu wenige Samples | Samples erhöhen (nur für Finalrender) |
+| Live-Vorschau verschmiert beim Bewegen | Akkumulator nach Kamerabewegung nicht geleert | `Initialize()`, `Array.Clear(accum)`, Zähler auf 0 |
+| Live-Vorschau plötzlich schwarz | Blickrichtung parallel zu `VUp`, Kreuzprodukt = 0 → NaN | Nicht senkrecht hoch/runter schauen, Neigung begrenzen |
+| `Color` oder `Image` ist mehrdeutig | Raylib-cs und ImageSharp haben gleichnamige Typen | Pro Datei nur eine der beiden Bibliotheken per `using` einbinden |
 
 **Debugging-Tipps:**
 
@@ -306,9 +399,22 @@ h_{\text{viewport}} = 2 \tan(\theta / 2) \cdot d_{\text{fokus}} \\
 w = \frac{\text{lookFrom} - \text{lookAt}}{|\text{lookFrom} - \text{lookAt}|},\qquad u = \frac{v_{\text{up}} \times w}{|v_{\text{up}} \times w|},\qquad v = w \times u
 ```
 
+**Drehen um die Hochachse (Bonus-Tag 7)**, φ = Drehwinkel, d = Abstand LookFrom → LookAt
+
+```latex
+\vec{f} = \frac{\text{lookAt} - \text{lookFrom}}{|\text{lookAt} - \text{lookFrom}|},\qquad \vec{f}' = R_{v_{\text{up}}}(\varphi)\,\vec{f},\qquad \text{lookAt}' = \text{lookFrom} + d\,\vec{f}'
+```
+
+**Progressives Rendern (Bonus-Tag 7)**, N = Anzahl der Durchgänge, je 1 Sample
+
+```latex
+\text{Pixel} = \frac{1}{N} \sum_{k=1}^{N} \text{Farbe}_k
+```
+
 **Ressourcen**
 
 - [Ray Tracing in One Weekend](https://raytracing.github.io/books/RayTracingInOneWeekend.html): der Leitfaden, kostenlos online
 - [System.Numerics.Vector3](https://learn.microsoft.com/en-us/dotnet/api/system.numerics.vector3): Doku zu `Dot`, `Cross`, `Normalize`, `Reflect`
 - [Parallel.For](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.parallel.for): Doku für Tag 8
 - [ImageSharp](https://docs.sixlabors.com/articles/imagesharp/): PNG-Ausgabe
+- [Raylib-cs](https://github.com/raylib-cs/raylib-cs): Fenster und Tasten für den Bonus-Tag 7, Beispiele unter [raylib.com/examples](https://www.raylib.com/examples.html)
