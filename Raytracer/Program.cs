@@ -1,40 +1,76 @@
-﻿using System.Numerics;
+﻿using System.Diagnostics;
+using System.Numerics;
+using System.Text.Json;
 using Raytracer.Core;
 using Raytracer.Preview;
-var world = new HittableList();
-var materialGround = new Checker(new Vector3(0.8f, 0.8f, 0f), 0.5f); // Gelb/Schwarz
-var materialCenter = new Lambertian(new Vector3(0.1f, 0.2f, 0.5f)); // Blau
-var materialLeft   = new Dielectric(1.5f);                           // Glas
-var materialBubble = new Dielectric(1.00f / 1.50f);                  // Luft in Glas
-var materialRight  = new Metal(new Vector3(0.8f, 0.6f, 0.2f), 1.0f); // Gold, sehr matt
-world.Add(new Sphere(new Vector3(0f, -100.5f, -1f), 100f, materialGround)); // Boden
-world.Add(new Sphere(new Vector3(0f, 0f, -1.2f), 0.5f, materialCenter));    // Mitte
-world.Add(new Sphere(new Vector3(-1f, 0f, -1f), 0.5f, materialLeft));       // links, Glas außen
-world.Add(new Sphere(new Vector3(-1f, 0f, -1f), 0.4f, materialBubble));     // links, Luftblase innen
-world.Add(new Sphere(new Vector3(1f, 0f, -1f), 0.5f, materialRight));       // rechts
-var camera = new Camera {
-    AspectRatio = 16f / 9f,
-    ImageWidth = 400,
-    MaxDepth = 50,
-    Vfov = 20,
-    LookFrom = new(-2f, 2f, 1f),
-    LookAt = new(0f, 0f, -1f),
-    DefocusAngle = 10f,
-    FocusDist = 3.4f, };
+using Raytracer.Scenes;
+// Aufruf:
+//   dotnet run -- [szene.json] [bild.png] [--live]
+//   dotnet run -- --generate-final        schreibt Raytracer/Scenes/final.json
+//   dotnet run -- --messung               misst die Tabelle aus dem Projektplan (Tag 8)
+if (args.Contains("--generate-final")) {
+    FinalSceneGenerator.Write("Raytracer/Scenes/final.json");
+    return 0; }
+if (args.Contains("--messung")) { // Messtabelle: alle Auflösungen x Tiefen x Samples
+    var messung = SceneLoader.Load("Raytracer/Scenes/messung.json");
+    var aufwaermbild = Path.Combine(Path.GetTempPath(), "raytracer_aufwaermen.png"); // wird nicht gebraucht
+    messung.Camera.ImageWidth = 400;
+    messung.Camera.SamplesPerPixel = 10;
+    for (int k = 1; k <= 5; k++) { // Aufwärmen, bis .NET den Code voll optimiert hat, zählt nicht mit
+        var uhr = Stopwatch.StartNew();
+        messung.Camera.Render(messung.World, aufwaermbild);
+        Console.WriteLine($"Aufwärmen {k}: {uhr.Elapsed.TotalSeconds:F2} s"); }
+    foreach (int breite in new[] { 400, 854, 1280, 1920, 2560 })
+        foreach (int tiefe in new[] { 10, 50 })
+            foreach (int samples in new[] { 10, 50, 100, 200 }) {
+                messung.Camera.ImageWidth = breite;
+                messung.Camera.MaxDepth = tiefe;
+                messung.Camera.SamplesPerPixel = samples;
+                var messbild = $"Raytracer/renders/messung/tag08_{breite}_{samples}samples_tiefe{tiefe}.png";
+                var zeiten = new double[breite < 1000 ? 3 : 1]; // kleine Bilder 3x messen, große dauern zu lange
+                for (int k = 0; k < zeiten.Length; k++) {
+                    var uhr = Stopwatch.StartNew();
+                    messung.Camera.Render(messung.World, messbild);
+                    zeiten[k] = uhr.Elapsed.TotalSeconds; }
+                Array.Sort(zeiten); // Median = mittlerer Wert
+                Console.WriteLine($"| {breite} × {messung.Camera.ImageHeight} | {samples} | {tiefe} | {zeiten[zeiten.Length / 2]:F2} s |"); }
+    return 0; }
+// Alles, was nicht mit -- beginnt, sind Dateinamen: erst Szene, dann Bild
+var dateien = args.Where(a => !a.StartsWith("--")).ToArray();
+string szenePfad = dateien.Length > 0 ? dateien[0] : "Raytracer/Scenes/demo.json";
+string bildPfad  = dateien.Length > 1 ? dateien[1]
+                 : $"Raytracer/renders/{Path.GetFileNameWithoutExtension(szenePfad)}.png";
+Scene scene;
+try {
+    scene = SceneLoader.Load(szenePfad); }
+catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException or JsonException or InvalidDataException) {
+    Console.Error.WriteLine($"Szene konnte nicht geladen werden: {e.Message}");
+    return 1; }
+var camera = scene.Camera;
 if (args.Contains("--live"))
-    LivePreview.Run(world, camera, () => { // bei Taste R: Farben neu würfeln
-        materialCenter.Albedo = ZufallsFarbe();
-        materialRight.Albedo  = ZufallsFarbe();
+    LivePreview.Run(scene.World, camera, () => { // bei Taste R: Farben neu würfeln
+        Umfaerben(scene.Materials.GetValueOrDefault("mitte"), ZufallsFarbe());
+        Umfaerben(scene.Materials.GetValueOrDefault("rechts"), ZufallsFarbe());
         // Boden und Himmel gemeinsam würfeln, bis sich die Farbtöne klar unterscheiden
         Vector3 boden, himmel;
         do {
             boden  = ZufallsFarbe();
             himmel = HelleZufallsFarbe();
         } while (AehnlicherFarbton(boden * himmel, himmel)); // boden * himmel: so sieht der Boden im Himmelslicht aus
-        materialGround.Albedo = boden;
-        camera.SkyColor       = himmel; });
-else
-    camera.Render(world, "Raytracer/renders/tag07_b_unschaerfe.png");
+        Umfaerben(scene.Materials.GetValueOrDefault("boden"), boden);
+        camera.SkyColor = himmel; });
+else {
+    var sw = Stopwatch.StartNew();
+    camera.Render(scene.World, bildPfad);
+    sw.Stop();
+    Console.WriteLine($"{bildPfad}: {sw.Elapsed.TotalSeconds:F2} s"); }
+return 0;
+// Setzt die Albedo, egal welches Material es ist. Glas und Licht haben keine -> nichts tun
+static void Umfaerben(IMaterial? material, Vector3 farbe) {
+    switch (material) {
+        case Lambertian l: l.Albedo = farbe; break;
+        case Metal m:      m.Albedo = farbe; break;
+        case Checker c:    c.Albedo = farbe; break; } }
 // Jeder Kanal zufällig 0..1
 static Vector3 ZufallsFarbe() => new(Random.Shared.NextSingle(),
                                      Random.Shared.NextSingle(),

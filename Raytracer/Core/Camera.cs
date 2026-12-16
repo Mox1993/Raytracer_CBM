@@ -15,8 +15,10 @@ public class Camera {
     public float DefocusAngle { get; set; } = 0f;      //Öffnungswinkel der Linse in Grad, 0 = alles scharf
     public float FocusDist { get; set; } = 10f;        //Abstand zur scharfen Ebene
     public Vector3 SkyColor { get; set; } = new(0.5f, 0.7f, 1.0f); //Himmel oben (Blau), nach unten Verlauf zu Weiß
+    public float SkyStrength { get; set; } = 1f;       //Helligkeit des Himmels: 1 = normal, 0 = schwarz
     // Daraus berechnet
     private int _imageHeight;
+    [System.Text.Json.Serialization.JsonIgnore] // berechnet, gehört nicht in die Szenen-Datei
     public int ImageHeight => _imageHeight; // stimmt erst nach Initialize()
     private Vector3 _center;      // Kameraposition
     private Vector3 _pixel00Loc;  // Mitte von Pixel (0,0)
@@ -27,15 +29,21 @@ public class Camera {
     private Vector3 _defocusDiskV; // Linsenscheibe: Radius-Vektor nach oben
     public void Render(IHittable world, string path) {
         Initialize();
-        using var image = new Image<Rgb24>(ImageWidth, _imageHeight);
-        for (int j = 0; j < _imageHeight; j++) {
+        var colors = new Vector3[ImageWidth * _imageHeight];
+        // Teil 1: rechnen, parallel. Jede Zeile schreibt nur in ihren eigenen Bereich -> kein lock nötig
+        Parallel.For(0, _imageHeight, j => {
             for (int i = 0; i < ImageWidth; i++) {
                 // Viele Strahlen pro Pixel, Farben mitteln
                 var sum = Vector3.Zero;
                 for (int s = 0; s < SamplesPerPixel; s++)
                     sum += RayColor(GetRay(i, j), MaxDepth, world);
-                var (r, g, b) = ToBytes(sum / SamplesPerPixel);
-                image[i, j] = new Rgb24(r, g, b); } }
+                colors[j * ImageWidth + i] = sum / SamplesPerPixel; } });
+        // Teil 2: ins Bild schreiben, normal auf einem Thread
+        using var image = new Image<Rgb24>(ImageWidth, _imageHeight);
+        for (int j = 0; j < _imageHeight; j++)
+            for (int i = 0; i < ImageWidth; i++) {
+                var (r, g, b) = ToBytes(colors[j * ImageWidth + i]);
+                image[i, j] = new Rgb24(r, g, b); }
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
@@ -101,13 +109,14 @@ public class Camera {
         if (depth <= 0)
             return Vector3.Zero;
         if (world.Hit(ray, new Interval(0.001f, float.PositiveInfinity), out var rec)) {
+            var emitted = rec.Material.Emitted(rec); // eigenes Licht, nur bei Lampen nicht 0
             // Das Material entscheidet: neuer Strahl + wie viel Licht pro Kanal übrig bleibt
             if (rec.Material.Scatter(ray, rec, out var attenuation, out var scattered))
-                return attenuation * RayColor(scattered, depth - 1, world); // kanalweise R·R, G·G, B·B
-            return Vector3.Zero; } // verschluckt
+                return emitted + attenuation * RayColor(scattered, depth - 1, world); // kanalweise R·R, G·G, B·B
+            return emitted; } // Lampe: ihr Licht, sonst 0 = verschluckt
         // Himmelsverlauf
         var unit = Vector3.Normalize(ray.Direction);
         float a = 0.5f * (unit.Y + 1f); //[-1, 1] -> [0, 1]
-        return Vector3.Lerp(Vector3.One, SkyColor, a); } } // unten Weiß, oben SkyColor
+        return SkyStrength * Vector3.Lerp(Vector3.One, SkyColor, a); } } // unten Weiß, oben SkyColor
 
 

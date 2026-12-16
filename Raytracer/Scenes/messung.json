@@ -1,0 +1,19 @@
+{
+  // Feste Szene für --messung, wie tag07_VFov90.png. Nicht ändern, sonst sind die Messwerte nicht mehr vergleichbar.
+  // Auflösung, Samples und Tiefe setzt --messung selbst.
+  "camera": { "aspectRatio": 1.7777778, "vfov": 90 },
+  "materials": {
+    "boden":  { "type": "lambertian", "albedo": [0.8, 0.8, 0.0] },
+    "mitte":  { "type": "lambertian", "albedo": [0.1, 0.2, 0.5] },
+    "glas":   { "type": "dielectric", "refractionIndex": 1.5 },
+    "blase":  { "type": "dielectric", "refractionIndex": 0.6666667 },
+    "rechts": { "type": "metal",      "albedo": [0.8, 0.6, 0.2], "fuzz": 1.0 }
+  },
+  "objects": [
+    { "type": "sphere", "center": [ 0, -100.5, -1  ], "radius": 100, "material": "boden" },
+    { "type": "sphere", "center": [ 0,    0,   -1.2], "radius": 0.5, "material": "mitte" },
+    { "type": "sphere", "center": [-1,    0,   -1  ], "radius": 0.5, "material": "glas" },
+    { "type": "sphere", "center": [-1,    0,   -1  ], "radius": 0.4, "material": "blase" },
+    { "type": "sphere", "center": [ 1,    0,   -1  ], "radius": 0.5, "material": "rechts" }
+  ]
+}

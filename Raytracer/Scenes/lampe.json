@@ -1,0 +1,21 @@
+{
+  "camera": {
+    "aspectRatio": 1.7777778, "imageWidth": 400, "samplesPerPixel": 200, "maxDepth": 50,
+    "vfov": 20, "lookFrom": [-2, 2, 1], "lookAt": [0, 0, -1],
+    "skyStrength": 0.05          // fast Nacht
+  },
+  "materials": {
+    "boden":  { "type": "checker",      "albedo": [0.8, 0.8, 0.0] },
+    "mitte":  { "type": "lambertian",   "albedo": [0.1, 0.2, 0.5] },
+    "glas":   { "type": "dielectric",   "refractionIndex": 1.5 },
+    "rechts": { "type": "metal",        "albedo": [0.8, 0.6, 0.2], "fuzz": 0.3 },
+    "lampe":  { "type": "diffuseLight", "emit": [4, 4, 4] }   // > 1 heißt: heller als weiß
+  },
+  "objects": [
+    { "type": "sphere", "center": [ 0, -100.5, -1  ], "radius": 100, "material": "boden" },
+    { "type": "sphere", "center": [ 0,    0,   -1.2], "radius": 0.5, "material": "mitte" },
+    { "type": "sphere", "center": [-1,    0,   -1  ], "radius": 0.5, "material": "glas" },
+    { "type": "sphere", "center": [ 1,    0,   -1  ], "radius": 0.5, "material": "rechts" },
+    { "type": "sphere", "center": [ 0,  1.5,   -1  ], "radius": 0.4, "material": "lampe" }
+  ]
+}

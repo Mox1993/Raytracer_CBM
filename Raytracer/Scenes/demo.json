@@ -1,0 +1,29 @@
+{
+  // Die Szene von Tag 7: Glaskugel mit Luftblase, blaue Mitte, Gold rechts
+  "camera": {
+    "aspectRatio": 1.7777778,
+    "imageWidth": 400,
+    "samplesPerPixel": 100,
+    "maxDepth": 50,
+    "vfov": 20,
+    "lookFrom": [-2, 2, 1],
+    "lookAt": [0, 0, -1],
+    "vUp": [0, 1, 0],
+    "defocusAngle": 10,
+    "focusDist": 3.4
+  },
+  "materials": {
+    "boden":  { "type": "checker",    "albedo": [0.8, 0.8, 0.0], "feld": 0.5 },
+    "mitte":  { "type": "lambertian", "albedo": [0.1, 0.2, 0.5] },
+    "glas":   { "type": "dielectric", "refractionIndex": 1.5 },
+    "blase":  { "type": "dielectric", "refractionIndex": 0.6667 },
+    "rechts": { "type": "metal",      "albedo": [0.8, 0.6, 0.2], "fuzz": 1.0 }
+  },
+  "objects": [
+    { "type": "sphere", "center": [ 0, -100.5, -1  ], "radius": 100, "material": "boden" },
+    { "type": "sphere", "center": [ 0,    0,   -1.2], "radius": 0.5, "material": "mitte" },
+    { "type": "sphere", "center": [-1,    0,   -1  ], "radius": 0.5, "material": "glas" },
+    { "type": "sphere", "center": [-1,    0,   -1  ], "radius": 0.4, "material": "blase" },
+    { "type": "sphere", "center": [ 1,    0,   -1  ], "radius": 0.5, "material": "rechts" }
+  ]
+}

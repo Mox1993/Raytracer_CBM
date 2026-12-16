@@ -7,4 +7,6 @@ namespace Raytracer.Core;
 public interface IMaterial {
     bool Scatter(in Ray rayIn, in HitRecord rec,
                  out Vector3 attenuation, out Ray scattered);
+    // Licht, das das Material selbst abgibt. Standard: keins, nur leuchtende Materialien überschreiben das.
+    Vector3 Emitted(in HitRecord rec) => Vector3.Zero;
 }
