@@ -10,8 +10,10 @@ public static class LivePreview {
         var pixels = new Color[w * h];  // fertige Bytes -> Fenster
         int passes = 0;
         float helligkeit = 1f;          // der Lampen, 1 = wie in der JSON
-        int fensterB = 1920, fensterH = 1080;
-        Raylib.InitWindow(fensterB, fensterH, "Raytracer – Live-Vorschau");
+        Raylib.InitWindow(w, h, "Raytracer – Live-Vorschau");
+        int monitor = Raylib.GetCurrentMonitor();
+        if (w > Raylib.GetMonitorWidth(monitor) || h > Raylib.GetMonitorHeight(monitor))
+            Raylib.SetWindowPosition(0, 30); // größer als der Bildschirm: raylib setzt es sonst weit daneben. 30 = Platz für die Titelleiste
         Raylib.SetTargetFPS(60);
         // Textur = Bild auf GK
         var img = Raylib.GenImageColor(w, h, Color.Black);
@@ -80,9 +82,7 @@ public static class LivePreview {
             Raylib.BeginDrawing();
 
             Raylib.ClearBackground(Color.Black);
-            var quelle = new Rectangle(0, 0, w, h);     // ganze Textur
-            var ziel = new Rectangle(0, 0, fensterB, fensterH);   // ganzes Fenster
-            Raylib.DrawTexturePro(texture, quelle, ziel, Vector2.Zero, 0f, Color.White);
+            Raylib.DrawTexture(texture, 0, 0, Color.White); // Fenster = Auflösung, 1 Bildpixel = 1 Fensterpixel
             Raylib.DrawText($"Samples: {passes}", 10, 10, 20, Color.White);
             Raylib.DrawFPS(10, 40);
             Raylib.DrawText($"Lampen: {helligkeit * 100f:F0} %", 10, 70, 20, Color.White);

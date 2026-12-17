@@ -4,9 +4,9 @@
   // Tipp: mit W die Allee entlangfliegen.
   "camera": {
     "aspectRatio": 1.7777778,
-    "imageWidth": 1920,
-    "samplesPerPixel": 500,
-    "maxDepth": 100,
+    "imageWidth": 1280,
+    "samplesPerPixel": 200,
+    "maxDepth": 50,
     "vfov": 10,
     "lookFrom": [0, 1.3, 8],
     "lookAt": [0, 1.6, -5],

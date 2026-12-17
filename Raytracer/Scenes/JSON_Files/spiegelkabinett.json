@@ -1,0 +1,48 @@
+{
+  // Spiegelkabinett: zwei Spiegel stehen sich gegenüber, jede Kugel wiederholt sich endlos.
+  // Hier zeigt maxDepth, was es kann: setz es testweise auf 3 und schau, wie der Tunnel abbricht.
+  // Tipp: mit A/D nah an einen Spiegel fliegen.
+  "camera": {
+    "aspectRatio": 1.7777778,
+    "imageWidth": 1280,
+    "samplesPerPixel": 200,
+    "maxDepth": 50,
+    "vfov": 60,
+    "lookFrom": [2.2, 1.6, 3.5],
+    "lookAt": [-3, 1.0, -1.5],
+    "vUp": [0, 1, 0],
+    "defocusAngle": 0,
+    "focusDist": 7,
+    "skyColor": [0.6, 0.4, 0.9],
+    "skyStrength": 0.25
+  },
+  "materials": {
+    "spiegel": {"type": "metal", "albedo": [0.95, 0.96, 0.98], "fuzz": 0.0},  // zwei Spiegel gegenüber -> unendlicher Tunnel
+    "boden":   {"type": "checker", "albedo": [0.9, 0.9, 0.9], "feld": 0.75},  // Taste R
+    "mitte":   {"type": "lambertian", "albedo": [0.85, 0.1, 0.2]},  // Taste R
+    "rechts":  {"type": "metal", "albedo": [0.9, 0.7, 0.2], "fuzz": 0.05},  // Taste R
+    "glas":    {"type": "dielectric", "refractionIndex": 1.5},
+    "tuerkis": {"type": "lambertian", "albedo": [0.1, 0.7, 0.7]},
+    "lampe":   {"type": "diffuseLight", "emit": [3, 1.6, 0.45]},
+    "decke":   {"type": "diffuseLight", "emit": [2.5, 2.5, 2.5]},  // großes Deckenlicht
+    "neon":    {"type": "diffuseLight", "emit": [0.1, 1.5, 4]}
+  },
+  "objects": [
+    // Links und rechts je ein Spiegel (Plane), dazwischen 6 Einheiten Platz
+    {"type": "plane", "point": [-3, 0, 0], "normal": [1, 0, 0], "material": "spiegel"},
+    {"type": "plane", "point": [3, 0, 0], "normal": [-1, 0, 0], "material": "spiegel"},
+    {"type": "plane", "point": [0, 0, 0], "normal": [0, 1, 0], "material": "boden"},
+    // Kugeln im Gang
+    {"type": "sphere", "center": [0, 0.8, -1], "radius": 0.8, "material": "mitte"},
+    {"type": "sphere", "center": [-1.6, 0.5, 0.6], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [1.5, 0.6, -2.5], "radius": 0.6, "material": "rechts"},
+    {"type": "sphere", "center": [-1.2, 0.35, -3.5], "radius": 0.35, "material": "tuerkis"},
+    {"type": "sphere", "center": [0.9, 0.25, 1.6], "radius": 0.25, "material": "glas"},
+    // Deckenlicht (im Spiegel wird daraus eine endlose Lichterreihe)
+    {"type": "sphere", "center": [0, 9, -1], "radius": 2.5, "material": "decke"},
+    // Lampen, die über dem Boden schweben
+    {"type": "sphere", "center": [-0.5, 2.6, -2], "radius": 0.35, "material": "lampe"},
+    {"type": "sphere", "center": [1.8, 1.8, 0.5], "radius": 0.18, "material": "neon"},
+    {"type": "sphere", "center": [-2.2, 1.6, -1.2], "radius": 0.15, "material": "neon"}
+  ]
+}
