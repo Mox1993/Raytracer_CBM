@@ -3,12 +3,13 @@ using Raylib_cs;
 using Raytracer.Core;
 namespace Raytracer.Preview;
 public static class LivePreview {
-    public static void Run(IHittable world, Camera camera, Action beiR) {
+    public static void Run(IHittable world, Camera camera, Action beiR, Action<float> beiHelligkeit) {
         camera.Initialize(); // Auflösung, Tiefe, Samples und Unschärfe kommen aus der JSON
         int w = camera.ImageWidth, h = camera.ImageHeight;
         var accum = new Vector3[w * h]; // Summe aller Durchgänge
         var pixels = new Color[w * h];  // fertige Bytes -> Fenster
         int passes = 0;
+        float helligkeit = 1f;          // der Lampen, 1 = wie in der JSON
         int fensterB = 1920, fensterH = 1080;
         Raylib.InitWindow(fensterB, fensterH, "Raytracer – Live-Vorschau");
         Raylib.SetTargetFPS(60);
@@ -52,6 +53,22 @@ public static class LivePreview {
                 beiR();
                 Array.Clear(accum);   // Summen mit den alten Farben weg
                 passes = 0; }
+            // + / -: Lampen heller / dunkler, *: Blickwinkel umschalten. Zeichen statt Tasten abfragen, KeyboardKey kennt nur das US-Layout
+            float neu = helligkeit;
+            for (int z = Raylib.GetCharPressed(); z != 0; z = Raylib.GetCharPressed()) { // 0 = nichts mehr getippt
+                if (z == '+') neu *= 1.15f;
+                if (z == '-') neu /= 1.15f;
+                if (z == '*') {
+                    camera.Vfov = camera.Vfov < 20f ? 20f : camera.Vfov < 45f ? 45f : camera.Vfov < 90f ? 90f : 20f; // nächstgrößere Stufe, nach 90 wieder 20
+                    camera.Initialize();  // Viewport neu
+                    Array.Clear(accum);   // Summen mit dem alten Blickwinkel weg
+                    passes = 0; } }
+            neu = Math.Clamp(neu, 0.05f, 20f);
+            if (neu != helligkeit) {
+                beiHelligkeit(neu / helligkeit); // nur die Änderung weitergeben
+                helligkeit = neu;
+                Array.Clear(accum);   // Summen mit der alten Helligkeit weg
+                passes = 0; }
             // Ein Durchgang mehr, dann Durchschnitt (Summe / Anzahl) auf die Grafikkarte. Schluss bei samplesPerPixel aus der JSON
             if (passes < camera.SamplesPerPixel) {
                 camera.RenderPass(world, accum);
@@ -68,6 +85,8 @@ public static class LivePreview {
             Raylib.DrawTexturePro(texture, quelle, ziel, Vector2.Zero, 0f, Color.White);
             Raylib.DrawText($"Samples: {passes}", 10, 10, 20, Color.White);
             Raylib.DrawFPS(10, 40);
+            Raylib.DrawText($"Lampen: {helligkeit * 100f:F0} %", 10, 70, 20, Color.White);
+            Raylib.DrawText($"Vfov: {camera.Vfov:F0}", 10, 100, 20, Color.White);
             Raylib.EndDrawing(); }
         Raylib.UnloadTexture(texture);
         Raylib.CloseWindow(); } }

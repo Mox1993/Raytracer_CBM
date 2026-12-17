@@ -4,9 +4,9 @@
   // Tipp: mit WASD zwischen den Planeten durchfliegen, Pfeiltasten zum Umsehen.
   "camera": {
     "aspectRatio": 1.7777778,
-    "imageWidth": 1280,
-    "samplesPerPixel": 200,
-    "maxDepth": 50,
+    "imageWidth": 1920,
+    "samplesPerPixel": 500,
+    "maxDepth": 100,
     "vfov": 55,
     "lookFrom": [0, 5, 10.5],
     "lookAt": [0, 0.6, -2],

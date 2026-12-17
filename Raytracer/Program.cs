@@ -57,17 +57,25 @@ if (live)
         Vector3 boden, himmel;
         do {
             boden  = ZufallsFarbe();
-            himmel = HelleZufallsFarbe();
+            himmel = ZufallsFarbton(0.5f); // blass
         } while (AehnlicherFarbton(boden * himmel, himmel)); // boden * himmel: so sieht der Boden im Himmelslicht aus
         Umfaerben(scene.Materials.GetValueOrDefault("boden"), boden);
-        camera.SkyColor = himmel; });
+        camera.SkyColor = himmel;
+        // Alle Lampen, egal wie sie heißen: neuer Farbton, stärkster Kanal (= Helligkeit) bleibt
+        foreach (var lampe in scene.Materials.Values.OfType<DiffuseLight>()) {
+            float staerke = MathF.Max(lampe.Emit.X, MathF.Max(lampe.Emit.Y, lampe.Emit.Z));
+            var ton = ZufallsFarbton(0.3f);
+            lampe.Emit = staerke * ton * ton * ton; } }, // hoch 3 = kräftiger, sonst liegen zu viele Kanäle über 1 -> weiß/pink
+        faktor => { // bei + und -: alle Lampen heller / dunkler, Farbton bleibt
+            foreach (var lampe in scene.Materials.Values.OfType<DiffuseLight>())
+                lampe.Emit *= faktor; });
 else {
     var sw = Stopwatch.StartNew();
     camera.Render(scene.World, bildPfad);
     sw.Stop();
     Console.WriteLine($"{bildPfad}: {sw.Elapsed.TotalSeconds:F2} s"); }
 return 0;
-// Setzt die Albedo, egal welches Material es ist. Glas und Licht haben keine -> nichts tun
+// Setzt die Albedo, egal welches Material es ist. Glas und Lampen haben keine -> nichts tun
 static void Umfaerben(IMaterial? material, Vector3 farbe) {
     switch (material) {
         case Lambertian l: l.Albedo = farbe; break;
@@ -77,9 +85,9 @@ static void Umfaerben(IMaterial? material, Vector3 farbe) {
 static Vector3 ZufallsFarbe() => new(Random.Shared.NextSingle(),
                                      Random.Shared.NextSingle(),
                                      Random.Shared.NextSingle());
-// Blasser Farbton für den Himmel: ein Kanal 1, einer 0.5, einer dazwischen -> nie grau oder dunkel
-static Vector3 HelleZufallsFarbe() {
-    float[] kanaele = [0.5f, 0.5f + 0.5f * Random.Shared.NextSingle(), 1f];
+// Ein Kanal 1, einer min, einer dazwischen -> nie grau oder dunkel. Großes min = blass, kleines min = kräftig
+static Vector3 ZufallsFarbton(float min) {
+    float[] kanaele = [min, min + (1f - min) * Random.Shared.NextSingle(), 1f];
     Random.Shared.Shuffle(kanaele); // zufällig auf R, G, B verteilen
     return new Vector3(kanaele[0], kanaele[1], kanaele[2]); }
 // Grauanteil abziehen -> übrig bleibt die Richtung des Farbtons. Skalarprodukt >= 0: höchstens 90° auseinander (oder grau)
