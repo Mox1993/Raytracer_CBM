@@ -1,0 +1,77 @@
+{
+  // Kugelpyramide: 35 Kugeln dicht gestapelt wie Kanonenkugeln, jede Schicht aus einem anderen Material.
+  // Unten Glas, dann Gold, Rot, Silber und oben eine leuchtende Kugel, die alles von innen beleuchtet.
+  // Höhe pro Schicht: 2r * Wurzel(2/3), so liegen die Kugeln genau in den Mulden darunter.
+  "camera": {
+    "aspectRatio": 1.7777778,
+    "imageWidth": 1280,
+    "samplesPerPixel": 200,
+    "maxDepth": 50,
+    "vfov": 35,
+    "lookFrom": [6, 3.5, 8],
+    "lookAt": [0, 1.2, 0],
+    "vUp": [0, 1, 0],
+    "defocusAngle": 0,
+    "focusDist": 10,
+    "skyColor": [0.5, 0.7, 1],
+    "skyStrength": 0.35
+  },
+  "materials": {
+    "boden":  {"type": "checker", "albedo": [0.9, 0.9, 0.9], "feld": 0.5},  // Taste R
+    "glas":   {"type": "dielectric", "refractionIndex": 1.5},
+    "rechts": {"type": "metal", "albedo": [0.9, 0.7, 0.25], "fuzz": 0.02},  // Gold (Taste R)
+    "mitte":  {"type": "lambertian", "albedo": [0.8, 0.1, 0.15]},  // Rot (Taste R)
+    "silber": {"type": "metal", "albedo": [0.9, 0.9, 0.95], "fuzz": 0.0},
+    "spitze": {"type": "diffuseLight", "emit": [5, 3, 0.8]}  // Die Spitze leuchtet
+  },
+  "objects": [
+    // Boden
+    {"type": "plane", "point": [0, 0, 0], "normal": [0, 1, 0], "material": "boden"},
+    // Tetraeder-Stapel wie Kanonenkugeln: 15 + 10 + 6 + 3 + 1 = 35 Kugeln
+    // Schicht 1: glas
+    {"type": "sphere", "center": [0.0, 0.5, -2.309], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [-0.5, 0.5, -1.443], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [0.5, 0.5, -1.443], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [-1.0, 0.5, -0.577], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [0.0, 0.5, -0.577], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [1.0, 0.5, -0.577], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [-1.5, 0.5, 0.289], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [-0.5, 0.5, 0.289], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [0.5, 0.5, 0.289], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [1.5, 0.5, 0.289], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [-2.0, 0.5, 1.155], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [-1.0, 0.5, 1.155], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [0.0, 0.5, 1.155], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [1.0, 0.5, 1.155], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [2.0, 0.5, 1.155], "radius": 0.5, "material": "glas"},
+    // Schicht 2: rechts
+    {"type": "sphere", "center": [0.0, 1.316, -1.732], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [-0.5, 1.316, -0.866], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [0.5, 1.316, -0.866], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [-1.0, 1.316, 0.0], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [0.0, 1.316, 0.0], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [1.0, 1.316, 0.0], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [-1.5, 1.316, 0.866], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [-0.5, 1.316, 0.866], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [0.5, 1.316, 0.866], "radius": 0.5, "material": "rechts"},
+    {"type": "sphere", "center": [1.5, 1.316, 0.866], "radius": 0.5, "material": "rechts"},
+    // Schicht 3: mitte
+    {"type": "sphere", "center": [0.0, 2.133, -1.155], "radius": 0.5, "material": "mitte"},
+    {"type": "sphere", "center": [-0.5, 2.133, -0.289], "radius": 0.5, "material": "mitte"},
+    {"type": "sphere", "center": [0.5, 2.133, -0.289], "radius": 0.5, "material": "mitte"},
+    {"type": "sphere", "center": [-1.0, 2.133, 0.577], "radius": 0.5, "material": "mitte"},
+    {"type": "sphere", "center": [0.0, 2.133, 0.577], "radius": 0.5, "material": "mitte"},
+    {"type": "sphere", "center": [1.0, 2.133, 0.577], "radius": 0.5, "material": "mitte"},
+    // Schicht 4: silber
+    {"type": "sphere", "center": [0.0, 2.949, -0.577], "radius": 0.5, "material": "silber"},
+    {"type": "sphere", "center": [-0.5, 2.949, 0.289], "radius": 0.5, "material": "silber"},
+    {"type": "sphere", "center": [0.5, 2.949, 0.289], "radius": 0.5, "material": "silber"},
+    // Schicht 5: spitze
+    {"type": "sphere", "center": [0.0, 3.766, 0.0], "radius": 0.5, "material": "spitze"},
+    // Ein paar einzelne Kugeln, die weggerollt sind
+    {"type": "sphere", "center": [2.8, 0.5, 1.2], "radius": 0.5, "material": "glas"},
+    {"type": "sphere", "center": [-2.6, 0.35, 1.8], "radius": 0.35, "material": "rechts"},
+    {"type": "sphere", "center": [1.2, 0.25, 3.0], "radius": 0.25, "material": "silber"},
+    {"type": "sphere", "center": [-1.0, 0.2, 3.4], "radius": 0.2, "material": "mitte"}
+  ]
+}
