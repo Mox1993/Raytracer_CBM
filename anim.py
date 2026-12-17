@@ -1,7 +1,7 @@
 import math, random, sys, os, json
 from helpers import v, fmt, S
 FPS=24
-W=int(os.environ.get("W",1280)); SPP=int(os.environ.get("SPP",64))
+W=int(os.environ.get("W",1280)); SPP=int(os.environ.get("SPP",100))
 OUT=sys.argv[1]; F0=int(sys.argv[2]); F1=int(sys.argv[3])
 H=1.6
 # Name, Abstand, Radius, Startwinkel (Grad)
@@ -50,4 +50,4 @@ def frame(f):
                [f"Sonnensystem-Animation, Bild {f}, t = {t:.3f} s bei {FPS} fps"])
 os.makedirs(OUT,exist_ok=True)
 for f in range(F0,F1):
-    open(f"{OUT}/frame_{f:03d}.json","w").write(frame(f))
+    open(f"{OUT}/frame_{f:03d}.json","w",newline="\n").write(frame(f))

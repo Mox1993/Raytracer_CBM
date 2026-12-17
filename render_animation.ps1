@@ -4,7 +4,8 @@
 # Abbrechen mit Strg+C ist kein Problem: beim nächsten Start werden fertige Bilder übersprungen.
 param(
     [string]$Szenen = "Raytracer\Scenes\JSON_Files\sonnensystem_anim",
-    [string]$Ziel   = "Raytracer\renders\sonnensystem_anim"
+    [string]$Ziel   = "Raytracer\renders\sonnensystem_anim",
+    [int]$Bilder    = 720    # 720 Bilder bei 24 fps = 30 s
 )
 $ErrorActionPreference = "Stop"
 
@@ -14,8 +15,9 @@ $exe = Get-ChildItem "Raytracer\bin\Release" -Recurse -Filter "Raytracer.exe" | 
 if (-not $exe) { throw "Raytracer.exe nicht gefunden - hat der Build geklappt?" }
 
 New-Item -ItemType Directory -Force -Path $Ziel | Out-Null
-$dateien = Get-ChildItem $Szenen -Filter "frame_*.json" | Sort-Object Name
-$gesamt = $dateien.Count
+$dateien = Get-ChildItem $Szenen -Filter "frame_*.json" | Sort-Object Name | Select-Object -First $Bilder
+$gesamt = @($dateien).Count
+if ($gesamt -lt $Bilder) { throw "Nur $gesamt von $Bilder Szenen in $Szenen. Fehlende erzeugen mit: python anim.py $Szenen 0 $Bilder" }
 $uhr = [System.Diagnostics.Stopwatch]::StartNew()
 $fertigInDiesemLauf = 0
 

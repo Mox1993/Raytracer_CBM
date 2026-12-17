@@ -1,9 +1,9 @@
 {
-  // Sonnensystem-Animation, Bild 64 (von 0 bis 239), t = 2.667 s bei 24 fps
+  // Sonnensystem-Animation, Bild 64, t = 2.667 s bei 24 fps
   "camera": {
     "aspectRatio": 1.7777778,
     "imageWidth": 1280,
-    "samplesPerPixel": 64,
+    "samplesPerPixel": 100,
     "maxDepth": 50,
     "vfov": 55,
     "lookFrom": [0, 5, 10.5],
