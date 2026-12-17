@@ -5,14 +5,14 @@ using Raytracer.Core;
 using Raytracer.Preview;
 using Raytracer.Scenes;
 // Aufruf:
-//   dotnet run -- [szene.json] [bild.png] [--live]
+//   dotnet run -- [szene.json] [bild.png] [--live]   ohne Szene: demo.json, mit --live: live.json
 //   dotnet run -- --generate-final        schreibt Raytracer/Scenes/final.json
 //   dotnet run -- --messung               misst die Tabelle aus dem Projektplan (Tag 8)
 if (args.Contains("--generate-final")) {
-    FinalSceneGenerator.Write("Raytracer/Scenes/final.json");
+    FinalSceneGenerator.Write("Raytracer/Scenes/JSON_Files/final.json");
     return 0; }
 if (args.Contains("--messung")) { // Messtabelle: alle Auflösungen x Tiefen x Samples
-    var messung = SceneLoader.Load("Raytracer/Scenes/messung.json");
+    var messung = SceneLoader.Load("Raytracer/Scenes/JSON_Files/messung.json");
     var aufwaermbild = Path.Combine(Path.GetTempPath(), "raytracer_aufwaermen.png"); // wird nicht gebraucht
     messung.Camera.ImageWidth = 400;
     messung.Camera.SamplesPerPixel = 10;
@@ -37,7 +37,9 @@ if (args.Contains("--messung")) { // Messtabelle: alle Auflösungen x Tiefen x S
     return 0; }
 // Alles, was nicht mit -- beginnt, sind Dateinamen: erst Szene, dann Bild
 var dateien = args.Where(a => !a.StartsWith("--")).ToArray();
-string szenePfad = dateien.Length > 0 ? dateien[0] : "Raytracer/Scenes/demo.json";
+bool live = args.Contains("--live");
+string szenePfad = dateien.Length > 0 ? dateien[0] // angegebene Szene hat immer Vorrang
+                 : live ? "Raytracer/Scenes/JSON_Files/live.json" : "Raytracer/Scenes/JSON_Files/demo.json";
 string bildPfad  = dateien.Length > 1 ? dateien[1]
                  : $"Raytracer/renders/{Path.GetFileNameWithoutExtension(szenePfad)}.png";
 Scene scene;
@@ -47,7 +49,7 @@ catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundExcepti
     Console.Error.WriteLine($"Szene konnte nicht geladen werden: {e.Message}");
     return 1; }
 var camera = scene.Camera;
-if (args.Contains("--live"))
+if (live)
     LivePreview.Run(scene.World, camera, () => { // bei Taste R: Farben neu würfeln
         Umfaerben(scene.Materials.GetValueOrDefault("mitte"), ZufallsFarbe());
         Umfaerben(scene.Materials.GetValueOrDefault("rechts"), ZufallsFarbe());
