@@ -4,17 +4,11 @@ using Raytracer.Core;
 namespace Raytracer.Preview;
 public static class LivePreview {
     public static void Run(IHittable world, Camera camera, Action beiR) {
-        //Vorschau-Kamera
-        camera.ImageWidth = 1920;
-        camera.SamplesPerPixel = 100;
-        camera.MaxDepth = 50;
-        camera.DefocusAngle = 0f;
-        camera.Initialize();
+        camera.Initialize(); // Auflösung, Tiefe, Samples und Unschärfe kommen aus der JSON
         int w = camera.ImageWidth, h = camera.ImageHeight;
         var accum = new Vector3[w * h]; // Summe aller Durchgänge
         var pixels = new Color[w * h];  // fertige Bytes -> Fenster
         int passes = 0;
-        const int maxPasses = 100;
         int fensterB = 1920, fensterH = 1080;
         Raylib.InitWindow(fensterB, fensterH, "Raytracer – Live-Vorschau");
         Raylib.SetTargetFPS(60);
@@ -58,8 +52,8 @@ public static class LivePreview {
                 beiR();
                 Array.Clear(accum);   // Summen mit den alten Farben weg
                 passes = 0; }
-            // Ein Durchgang mehr, dann Durchschnitt (Summe / Anzahl) auf die Grafikkarte
-            if (passes < maxPasses) {
+            // Ein Durchgang mehr, dann Durchschnitt (Summe / Anzahl) auf die Grafikkarte. Schluss bei samplesPerPixel aus der JSON
+            if (passes < camera.SamplesPerPixel) {
                 camera.RenderPass(world, accum);
                 passes++;
                 for (int k = 0; k < accum.Length; k++) {

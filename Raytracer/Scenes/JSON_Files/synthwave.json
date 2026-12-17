@@ -1,0 +1,76 @@
+{
+  // Synthwave: Neon-Gitter, eine riesige pinke Sonne am Horizont und eine Allee aus Neonlichtern.
+  // Die große Chromkugel in der Mitte spiegelt alles, links eine hohle Glaskugel.
+  // Tipp: mit W die Allee entlangfliegen.
+  "camera": {
+    "aspectRatio": 1.7777778,
+    "imageWidth": 1280,
+    "samplesPerPixel": 200,
+    "maxDepth": 50,
+    "vfov": 40,
+    "lookFrom": [0, 1.3, 8],
+    "lookAt": [0, 1.6, -5],
+    "vUp": [0, 1, 0],
+    "defocusAngle": 0,
+    "focusDist": 10,
+    "skyColor": [0.55, 0.15, 0.75],
+    "skyStrength": 0.07
+  },
+  "materials": {
+    "boden":       {"type": "checker", "albedo": [0.15, 0.85, 1.0], "feld": 1.0},  // Neon-Gitter: türkis und schwarz (Taste R)
+    "sonne":       {"type": "diffuseLight", "emit": [2.2, 0.55, 0.8]},  // riesige Retro-Sonne am Horizont
+    "chrom":       {"type": "metal", "albedo": [0.95, 0.95, 0.95], "fuzz": 0.0},
+    "glas":        {"type": "dielectric", "refractionIndex": 1.5},
+    "blase":       {"type": "dielectric", "refractionIndex": 0.6666667},
+    "mitte":       {"type": "lambertian", "albedo": [0.9, 0.15, 0.55]},  // pink, matt (Taste R)
+    "rechts":      {"type": "metal", "albedo": [1.0, 0.55, 0.2], "fuzz": 0.25},  // Kupfer, angeraut (Taste R)
+    "neonTuerkis": {"type": "diffuseLight", "emit": [0.3, 3, 3.5]},
+    "neonPink":    {"type": "diffuseLight", "emit": [3.5, 0.4, 2.2]}
+  },
+  "objects": [
+    // Boden und Sonne (weit hinten, deshalb so groß)
+    {"type": "plane", "point": [0, 0, 0], "normal": [0, 1, 0], "material": "boden"},
+    {"type": "sphere", "center": [0, 3, -60], "radius": 18, "material": "sonne"},
+    // Hauptdarsteller vorne
+    {"type": "sphere", "center": [0, 1.2, 0], "radius": 1.2, "material": "chrom"},
+    {"type": "sphere", "center": [-2.6, 0.8, 1.2], "radius": 0.8, "material": "glas"},
+    {"type": "sphere", "center": [-2.6, 0.8, 1.2], "radius": 0.7, "material": "blase"},
+    {"type": "sphere", "center": [2.5, 0.6, 1.6], "radius": 0.6, "material": "mitte"},
+    {"type": "sphere", "center": [1.4, 0.3, 3.2], "radius": 0.3, "material": "rechts"},
+    {"type": "sphere", "center": [-0.9, 0.2, 3.4], "radius": 0.2, "material": "neonPink"},
+    {"type": "sphere", "center": [0.4, 0.15, 4.2], "radius": 0.15, "material": "neonTuerkis"},
+    // Allee aus Neonkugeln und Chromkugeln links und rechts
+    {"type": "sphere", "center": [-5, 0.5, -3], "radius": 0.5, "material": "neonPink"},
+    {"type": "sphere", "center": [-5, 1.9, -3], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [5, 0.5, -3], "radius": 0.5, "material": "neonTuerkis"},
+    {"type": "sphere", "center": [5, 1.9, -3], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [-5, 0.5, -8], "radius": 0.5, "material": "neonTuerkis"},
+    {"type": "sphere", "center": [-5, 1.9, -8], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [5, 0.5, -8], "radius": 0.5, "material": "neonPink"},
+    {"type": "sphere", "center": [5, 1.9, -8], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [-5, 0.5, -13], "radius": 0.5, "material": "neonPink"},
+    {"type": "sphere", "center": [-5, 1.9, -13], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [5, 0.5, -13], "radius": 0.5, "material": "neonTuerkis"},
+    {"type": "sphere", "center": [5, 1.9, -13], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [-5, 0.5, -18], "radius": 0.5, "material": "neonTuerkis"},
+    {"type": "sphere", "center": [-5, 1.9, -18], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [5, 0.5, -18], "radius": 0.5, "material": "neonPink"},
+    {"type": "sphere", "center": [5, 1.9, -18], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [-5, 0.5, -23], "radius": 0.5, "material": "neonPink"},
+    {"type": "sphere", "center": [-5, 1.9, -23], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [5, 0.5, -23], "radius": 0.5, "material": "neonTuerkis"},
+    {"type": "sphere", "center": [5, 1.9, -23], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [-5, 0.5, -28], "radius": 0.5, "material": "neonTuerkis"},
+    {"type": "sphere", "center": [-5, 1.9, -28], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [5, 0.5, -28], "radius": 0.5, "material": "neonPink"},
+    {"type": "sphere", "center": [5, 1.9, -28], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [-5, 0.5, -33], "radius": 0.5, "material": "neonPink"},
+    {"type": "sphere", "center": [-5, 1.9, -33], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [5, 0.5, -33], "radius": 0.5, "material": "neonTuerkis"},
+    {"type": "sphere", "center": [5, 1.9, -33], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [-5, 0.5, -38], "radius": 0.5, "material": "neonTuerkis"},
+    {"type": "sphere", "center": [-5, 1.9, -38], "radius": 0.6, "material": "chrom"},
+    {"type": "sphere", "center": [5, 0.5, -38], "radius": 0.5, "material": "neonPink"},
+    {"type": "sphere", "center": [5, 1.9, -38], "radius": 0.6, "material": "chrom"}
+  ]
+}

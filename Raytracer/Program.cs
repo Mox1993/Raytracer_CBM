@@ -4,10 +4,10 @@ using System.Text.Json;
 using Raytracer.Core;
 using Raytracer.Preview;
 using Raytracer.Scenes;
-// Aufruf:
-//   dotnet run -- [szene.json] [bild.png] [--live]   ohne Szene: demo.json, mit --live: live.json
-//   dotnet run -- --generate-final        schreibt Raytracer/Scenes/final.json
-//   dotnet run -- --messung               misst die Tabelle aus dem Projektplan (Tag 8)
+// Aufruf (aus dem Hauptordner Raytracer_CBM):
+//   dotnet run --project Raytracer -- [szene.json] [bild.png] [--live]   ohne Szene: demo.json, mit --live: live.json
+//   dotnet run --project Raytracer -- --generate-final        schreibt Raytracer/Scenes/JSON_Files/final.json
+//   dotnet run --project Raytracer -- --messung               misst die Tabelle aus dem Projektplan (Tag 8)
 if (args.Contains("--generate-final")) {
     FinalSceneGenerator.Write("Raytracer/Scenes/JSON_Files/final.json");
     return 0; }
