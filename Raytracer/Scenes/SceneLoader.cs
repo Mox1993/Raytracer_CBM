@@ -37,7 +37,7 @@ public static class SceneLoader {
             "lambertian"   => new Lambertian(Pflicht(m.Albedo, wo, "albedo")),
             "metal"        => new Metal(Pflicht(m.Albedo, wo, "albedo"), m.Fuzz ?? 0f), // fuzz darf fehlen
             "dielectric"   => new Dielectric(Pflicht(m.RefractionIndex, wo, "refractionIndex")),
-            "checker"      => new Checker(Pflicht(m.Albedo, wo, "albedo"), m.Feld ?? 0.5f),
+            "checker"      => new Checker(Pflicht(m.Albedo, wo, "albedo"), m.Feld ?? 0.5f, m.Albedo2 ?? default),
             "diffuseLight" => new DiffuseLight(Pflicht(m.Emit, wo, "emit")),
             _ => throw new InvalidDataException($"{wo}: unbekannter Typ \"{m.Type}\"") }; }
     private static IHittable BuildObject(int i, ObjectData o, IMaterial material) {

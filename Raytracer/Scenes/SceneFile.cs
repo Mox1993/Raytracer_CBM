@@ -11,6 +11,7 @@ public class SceneFile {
 public class MaterialData {
     public string Type { get; set; } = "";     // lambertian, metal, dielectric, checker, diffuseLight
     public Vector3? Albedo { get; set; }        // lambertian, metal, checker
+    public Vector3? Albedo2 { get; set; }       // checker (dunkle Felder), darf fehlen = schwarz
     public float? Fuzz { get; set; }            // metal
     public float? RefractionIndex { get; set; } // dielectric
     public float? Feld { get; set; }            // checker
