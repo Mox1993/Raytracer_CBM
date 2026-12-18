@@ -1,36 +1,37 @@
-# Raytracer in C#
+# Raytracer in C#: Meilenstein
 
-Ein Raytracer in C#, gebaut nach *Ray Tracing in One Weekend* von Peter Shirley. Ein Projekt über zwei Wochen.
+Ein Raytracer in C# und .NET 10, entstanden nach *[Ray Tracing in One Weekend](https://raytracing.github.io/books/RayTracingInOneWeekend.html)* von Peter Shirley. Dieser Branch zeigt den **Meilenstein nach Tag 5**: Das Mindestziel des Projekts ist hier erreicht.
 
-![Tag 5](Raytracer/renders/tag05_metall.png)
+> **Der vollständige Stand** mit Glas, frei positionierbarer Kamera, Multithreading, Szenen aus JSON, Lichtquellen, Live-Vorschau und Animationen liegt auf dem Branch **[`raytracer-stretch-goals`](https://github.com/Mox1993/Raytracer_CBM/tree/raytracer-stretch-goals)**. Dort gibt es auch die [Projektdokumentation](https://github.com/Mox1993/Raytracer_CBM/blob/raytracer-stretch-goals/docs/PROJEKTDOKUMENTATION.md) über alle neun Tage.
 
-*Tag 5: eine matte blaue Kugel zwischen zwei Metallkugeln, links Silber (leicht verschwommen), rechts Gold (fast matt).*
+![Meilenstein](Raytracer/renders/tag05_metall.png)
+
+*Matte blaue Kugel, links Silber leicht unscharf, rechts Gold sehr unscharf, auf gelbem Boden.*
+
+## Funktionen
+
+- Kugeln und eine Welt aus mehreren Objekten
+- Antialiasing über mehrere Samples pro Pixel
+- Matte Oberflächen (Lambert) mit eigener Farbe (Albedo)
+- Metall mit einstellbarer Unschärfe (Fuzz)
+- Rekursive Strahlverfolgung, Gammakorrektur, kein Shadow Acne
+- PNG-Ausgabe
 
 ## Starten
 
-Voraussetzung ist das .NET 10 SDK. Aus dem Repo-Root:
+Voraussetzung ist das [.NET 10 SDK](https://dotnet.microsoft.com/download). Aus dem Hauptordner des Repositorys:
 
-```
+```bash
 dotnet run --project Raytracer
 ```
 
-Das Bild landet in `Raytracer/renders/`, den Dateinamen legt `Program.cs` fest. Der Pfad ist relativ, deshalb funktioniert der Aufruf nur aus dem Repo-Root.
+Die Szene steht in `Raytracer/Program.cs`, das Bild landet in `Raytracer/renders/`.
 
-Hinweis: Mit `-c Release` bricht der Build ab, weil SixLabors.ImageSharp dort eine Lizenz verlangt. Im Standard-Modus (Debug) erscheint nur eine Warnung.
+## Fortschritt Tag für Tag
 
-## Stand
-
-- Kugeln und eine Welt aus mehreren Objekten
-- Antialiasing (100 Samples pro Pixel)
-- Matte Oberflächen (Lambert) mit eigener Farbe (Albedo)
-- Metall mit einstellbarer Unschärfe (Fuzz)
-- PNG-Ausgabe mit Gamma-Korrektur
-
-## Ausblick
-
-- Glas (Brechung)
-- Frei positionierbare Kamera mit Tiefenunschärfe
-- Multithreading
+| Tag 1: Himmel | Tag 2: Normalen | Tag 3: Antialiasing | Tag 4: Matt | Tag 5: Metall |
+| --- | --- | --- | --- | --- |
+| ![](Raytracer/renders/tag01_himmel.png) | ![](Raytracer/renders/tag02_normalen.png) | ![](Raytracer/renders/tag03_b_antialiasing.png) | ![](Raytracer/renders/tag04_c_acne_fix_gamma2_fix.png) | ![](Raytracer/renders/tag05_metall.png) |
 
 ## Aufbau
 
@@ -43,7 +44,7 @@ Zwei Interfaces tragen das Projekt: `IHittable` für alles, was getroffen werden
 | `Core/Ray.cs` | Strahl mit Ursprung und Richtung |
 | `Core/HitRecord.cs` | Trefferdaten: Punkt, Normale, Abstand, Material |
 | `Core/Sphere.cs`, `Core/HittableList.cs` | Kugel und Liste von Objekten |
-| `Core/Lambertian.cs`, `Core/Metal.cs` | Materialien |
+| `Core/Lambertian.cs`, `Core/Metal.cs` | Materialien: matt und Metall |
 | `Core/MathUtil.cs`, `Core/Interval.cs` | Zufallsvektoren und Hilfsfunktionen |
 
-Die Bilder in `Raytracer/renders/` zeigen den Fortschritt Tag für Tag.
+Der genaue Stand des Meilensteins ist mit dem Tag [`meilenstein-tag5`](https://github.com/Mox1993/Raytracer_CBM/tree/meilenstein-tag5) markiert.
